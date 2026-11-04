@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchProductsPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_CONTENT_AR = {
+  paragraph_1:
+    'تتبنى إي إس إس الشرق الأوسط نهجاً هندسياً شاملاً ومتكاملاً لتلبية المتطلبات التشغيلية ومراقبة البيئة المتزايدة في قطاعات النفط والغاز والبتروكيماويات وتوليد الطاقة الكهربائية.',
+  paragraph_2:
+    'نقدم منتجات وحلولاً تقنية متطورة ومجربة ميدانياً بكفاءة، مدعومة بكوادر فنية مؤهلة ومدربة لضمان أعلى مستويات الأداء التشغيلي وأفضل عائد على الاستثمار لعملائنا.',
+  button_text: 'تواصل معنا',
+  button_link: '/contact',
+  image_url: '',
+};
 
 const DEFAULT_CONTENT = {
   paragraph_1:
@@ -13,25 +24,27 @@ const DEFAULT_CONTENT = {
 };
 
 const ProductsOverviewSection = () => {
-  const [content, setContent] = useState(DEFAULT_CONTENT);
+  const { language, isRTL } = useLanguage();
+  const defaultContent = isRTL ? DEFAULT_CONTENT_AR : DEFAULT_CONTENT;
+  const [content, setContent] = useState(defaultContent);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
+    setContent(defaultContent);
 
     fetchProductsPage()
       .then((res) => {
         if (!isMounted) return;
 
-        // Extract nested section payload safely
         const payload = res?.data?.data || res?.data || res || {};
         const overview = payload.content || {};
 
         setContent({
-          paragraph_1: overview.paragraph_1 || DEFAULT_CONTENT.paragraph_1,
-          paragraph_2: overview.paragraph_2 || DEFAULT_CONTENT.paragraph_2,
-          button_text: overview.button_text || DEFAULT_CONTENT.button_text,
-          button_link: overview.button_link || DEFAULT_CONTENT.button_link,
+          paragraph_1: overview.paragraph_1 || defaultContent.paragraph_1,
+          paragraph_2: overview.paragraph_2 || defaultContent.paragraph_2,
+          button_text: overview.button_text || defaultContent.button_text,
+          button_link: overview.button_link || defaultContent.button_link,
           image_url: overview.image_url || '',
         });
       })
@@ -45,7 +58,11 @@ const ProductsOverviewSection = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
+
+  const paragraphClass = `text-black text-sm md:text-base leading-relaxed font-normal md:text-justify md:[text-justify:inter-word] break-words ${
+    isRTL ? 'text-right md:[text-align-last:right]' : 'text-left md:[text-align-last:left]'
+  }`;
 
   if (loading) {
     return (
@@ -56,50 +73,32 @@ const ProductsOverviewSection = () => {
   }
 
   return (
-    <section className="bg-white text-black py-16 px-6 md:px-12 lg:px-10">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        
-        {/* LEFT COLUMN: TEXT PARAGRAPHS & CTA BUTTON */}
-        <div className="space-y-6">
-       {content.paragraph_1 && (
-        <p className="text-black text-sm md:text-base leading-relaxed font-normal text-justify [text-justify:inter-word] [text-align-last:left] break-words">
-            {content.paragraph_1}
-        </p>
+    <section className="bg-white py-12 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-100">
+      <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-8 lg:gap-12 items-center">
+        <div className="w-full md:w-3/5 space-y-6">
+          <p className={paragraphClass}>{content.paragraph_1}</p>
+          <p className={paragraphClass}>{content.paragraph_2}</p>
+          {content.button_text && (
+            <div className="pt-2">
+              <Link
+                to={content.button_link}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition shadow-sm"
+              >
+                <span>{content.button_text}</span>
+                <span className={isRTL ? 'rotate-180 inline-block' : 'inline-block'}>→</span>
+              </Link>
+            </div>
+          )}
+        </div>
+        {content.image_url && (
+          <div className="w-full md:w-2/5">
+            <img
+              src={content.image_url}
+              alt="Overview"
+              className="rounded-2xl shadow-lg w-full object-cover max-h-80"
+            />
+          </div>
         )}
-
-          {content.paragraph_2 && (
-  <p className="text-black text-sm md:text-base leading-relaxed font-normal text-justify [text-justify:inter-word] [text-align-last:left] break-words">
-    {content.paragraph_2}
-  </p>
-)}
-
-          <div className="pt-2">
-            <Link
-              to={content.button_link || '/contact'}
-              className="inline-block bg-[#1E3A8A] hover:bg-[#155CFB] text-white font-bold text-xs md:text-sm px-8 py-3 rounded-full shadow-lg transition-transform transform hover:scale-105"
-            >
-              {content.button_text || 'Contact Us'}
-            </Link>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: FEATURED INDUSTRY IMAGE */}
-        <div className="relative">
-          <div className="rounded-lg overflow-hidden border-4 border-slate-200 shadow-2xl bg-slate-100">
-            {content.image_url ? (
-              <img
-                src={content.image_url}
-                alt="Product Industry Overview"
-                className="w-full h-auto object-cover max-h-[380px]"
-              />
-            ) : (
-              <div className="w-full h-72 bg-slate-100 flex items-center justify-center text-slate-500 text-xs font-bold uppercase tracking-widest p-4 text-center">
-                Industrial Network Overview
-              </div>
-            )}
-          </div>
-        </div>
-
       </div>
     </section>
   );

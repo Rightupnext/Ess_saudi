@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPartnersPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 // Animation timing (ms)
 const GROUP_STAGGER = 120;
@@ -14,6 +15,7 @@ const BASE_CARD_STYLE =
   'bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl sm:hover:shadow-2xl hover:border-blue-300 transition-all duration-300 block w-full self-start group overflow-hidden relative transform hover:-translate-y-1 sm:hover:-translate-y-2';
 
 const CategorizedPartnersSection = () => {
+  const { language } = useLanguage();
   const [categoryGroups, setCategoryGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
@@ -29,7 +31,7 @@ const CategorizedPartnersSection = () => {
       })
       .catch((err) => console.error('Error fetching Categorized Partners:', err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language]);
 
   // Intersection Observer — plays the animation each time the section enters view
   useEffect(() => {

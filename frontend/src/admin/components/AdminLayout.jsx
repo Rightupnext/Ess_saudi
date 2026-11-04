@@ -23,6 +23,25 @@ const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // ── Force strict LTR layout in Admin Panel ──
+  useEffect(() => {
+    const prevDir = document.documentElement.dir;
+    const prevLang = document.documentElement.lang;
+    document.documentElement.dir = 'ltr';
+    document.documentElement.lang = 'en';
+    document.body.classList.remove('rtl-active');
+
+    return () => {
+      // Restore public direction when navigating away from admin
+      const savedLang = localStorage.getItem('ess_language') || 'en';
+      if (savedLang === 'ar') {
+        document.documentElement.dir = 'rtl';
+        document.documentElement.lang = 'ar';
+        document.body.classList.add('rtl-active');
+      }
+    };
+  }, []);
+
   // ── Auth guard: redirect to login if token is missing or expired ──
   useEffect(() => {
     const checkAuth = () => {
@@ -41,7 +60,7 @@ const AdminLayout = () => {
 
   return (
     <ToastProvider>
-      <div className="flex h-screen overflow-hidden bg-slate-100 font-sans text-slate-800">
+      <div dir="ltr" className="flex h-screen overflow-hidden bg-slate-100 font-sans text-slate-800 text-left">
         <style>{PAGE_FADE_STYLES}</style>
 
         {/* SIDEBAR */}

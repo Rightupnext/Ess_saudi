@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { fetchProductsPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 const ProductHero = ({ header: propHeader }) => {
-  // Initialize state with default fallback values for instant initial render
+  const { language, isRTL } = useLanguage();
+
+  const defaultTitle = isRTL ? 'المنتجات الصناعية' : 'PRODUCTS';
+  const defaultSubtitle = isRTL
+    ? 'استكشف أجهزتنا ومعداتنا الهندسية المعتمدة وفق أعلى معايير الجودة العالمية'
+    : 'Explore Our Industrial Grade Hardware & Equipment';
+
   const [headerData, setHeaderData] = useState(() => ({
-    title: propHeader?.title || 'PRODUCTS',
-    subtitle:
-      propHeader?.subtitle ||
-      'Explore Our Industrial Grade Hardware & Equipment',
+    title: propHeader?.title || defaultTitle,
+    subtitle: propHeader?.subtitle || defaultSubtitle,
     bg_image:
       propHeader?.bg_image ||
       propHeader?.bg_image_url ||
@@ -22,7 +27,6 @@ const ProductHero = ({ header: propHeader }) => {
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
-    // If props are passed, sync state immediately
     if (propHeader) {
       const img =
         propHeader.bg_image ||
@@ -33,18 +37,21 @@ const ProductHero = ({ header: propHeader }) => {
         '';
 
       setHeaderData({
-        title: propHeader.title || 'PRODUCTS',
-        subtitle:
-          propHeader.subtitle ||
-          'Explore Our Industrial Grade Hardware & Equipment',
+        title: propHeader.title || defaultTitle,
+        subtitle: propHeader.subtitle || defaultSubtitle,
         bg_image: typeof img === 'string' ? img.trim().replace(/^["']|["']$/g, '') : '',
         bg_color: propHeader.bg_color || '#0b1727',
       });
       return;
     }
 
-    // Async background API fetch (non-blocking for UI text)
     let isMounted = true;
+    setHeaderData((prev) => ({
+      ...prev,
+      title: defaultTitle,
+      subtitle: defaultSubtitle,
+    }));
+
     fetchProductsPage()
       .then((res) => {
         if (!isMounted) return;
@@ -66,10 +73,8 @@ const ProductHero = ({ header: propHeader }) => {
             : '';
 
         setHeaderData({
-          title: header.title || 'PRODUCTS',
-          subtitle:
-            header.subtitle ||
-            'Explore Our Industrial Grade Hardware & Equipment',
+          title: header.title || defaultTitle,
+          subtitle: header.subtitle || defaultSubtitle,
           bg_image: cleanedImage,
           bg_color: header.bg_color || '#0b1727',
         });
@@ -82,7 +87,7 @@ const ProductHero = ({ header: propHeader }) => {
     return () => {
       isMounted = false;
     };
-  }, [propHeader]);
+  }, [language, propHeader]);
 
   const hasValidImage = Boolean(headerData.bg_image) && !imageError;
 
@@ -91,7 +96,6 @@ const ProductHero = ({ header: propHeader }) => {
       className="relative flex h-56 w-full items-center justify-center overflow-hidden font-sans text-center text-white transition-colors duration-500 sm:h-72 lg:h-[441px]"
       style={{ backgroundColor: headerData.bg_color }}
     >
-      {/* 1. HERO BACKGROUND IMAGE WITH FADE-IN */}
       {hasValidImage ? (
         <div className="absolute inset-0 z-0">
           <img
@@ -99,29 +103,23 @@ const ProductHero = ({ header: propHeader }) => {
             src={headerData.bg_image}
             alt="Products Hero Banner"
             onLoad={() => setImageLoaded(true)}
-            onError={() => {
-              console.error('Hero image failed to load:', headerData.bg_image);
-              setImageError(true);
-            }}
-            className={`h-full w-full object-cover object-center transition-opacity duration-700 ${
+            onError={() => setImageError(true)}
+            className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           />
-          {/* Dark Overlay for Text Readability */}
-          <div className="absolute inset-0 z-10 bg-slate-950/40" />
+          <div className="absolute inset-0 bg-slate-950/40" />
         </div>
       ) : (
-        /* Dark Fallback Gradient */
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900" />
       )}
 
-      {/* 2. HERO CONTENT (ALWAYS VISIBLE INSTANTLY) */}
-      <div className="relative z-20 mx-auto max-w-4xl space-y-3 px-6 text-center">
-        <h1 className="text-4xl font-black uppercase tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
+      <div className="relative z-10 mx-auto max-w-4xl space-y-3 px-6 text-center">
+        <h1 className="text-3xl font-black uppercase tracking-tight text-white drop-shadow-md sm:text-5xl">
           {headerData.title}
         </h1>
         {headerData.subtitle && (
-          <p className="mx-auto max-w-xl text-sm font-medium leading-relaxed text-slate-200 drop-shadow-sm sm:text-base">
+          <p className="mx-auto max-w-2xl text-sm font-medium text-slate-200 drop-shadow-xs sm:text-base">
             {headerData.subtitle}
           </p>
         )}

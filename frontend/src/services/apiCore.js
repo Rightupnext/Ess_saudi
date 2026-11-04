@@ -45,13 +45,25 @@ export function forceLogout(reason = '') {
   window.location.replace(url);
 }
 
-// Request Interceptor: Attach JWT Bearer Token automatically
+// Request Interceptor: Attach JWT Bearer Token and Active Language automatically
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('admin_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    const currentLang = localStorage.getItem('ess_language') || 'en';
+    config.headers['Accept-Language'] = currentLang;
+
+    // Attach ?lang query param if not already present
+    if (!config.params) {
+      config.params = {};
+    }
+    if (!config.params.lang) {
+      config.params.lang = currentLang;
+    }
+
     return config;
   },
   (error) => Promise.reject(error)

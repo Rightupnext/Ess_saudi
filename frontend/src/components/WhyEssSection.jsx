@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { fetchWhyEss } from '../services/projectsServices';
+import { useLanguage } from '../context/LanguageContext';
 
 const STAGGER_MS = 100;
 const PILLS_START_MS = 250;
 const VISIBLE_THRESHOLD = 0.15;
 
-// Keyframes live here so no tailwind.config change is needed.
-// Animations are switched off for users who prefer reduced motion.
 const ANIMATION_CSS = `
   @keyframes cap-fade-up {
     from { opacity: 0; transform: translateY(24px); }
@@ -40,6 +39,14 @@ const ANIMATION_CSS = `
   }
 `;
 
+const DEFAULT_WHY_ESS_AR = {
+  industries_title: 'القطاعات التي نخدمها',
+  industries: ['النفط والغاز', 'البتروكيماويات', 'توليد الطاقة الكهربائية', 'المياه والمرافق العامة'],
+  why_title: 'لماذا تختار إي إس إس؟',
+  why_description:
+    'نجمع بين الشراكة مع كبرى الشركات العالمية الرائدة في تصنيع أجهزة القياس والتحليل، وفريق هندسي وتنفيذي متمرس، مما يوفر لعملائنا نقطة مسؤولية موحدة وموثوقة بدءاً من اختيار المعدات والتصميم وصولاً إلى التشغيل والتسليم النهائي.',
+};
+
 const DEFAULT_WHY_ESS = {
   industries_title: 'Industries Served',
   industries: ['Oil & Gas', 'Petrochemical', 'Power Generation', 'Water & Utilities'],
@@ -49,12 +56,15 @@ const DEFAULT_WHY_ESS = {
 };
 
 const WhyEssSection = () => {
-  const [data, setData] = useState(DEFAULT_WHY_ESS);
+  const { language, isRTL } = useLanguage();
+  const defaultWhyEss = isRTL ? DEFAULT_WHY_ESS_AR : DEFAULT_WHY_ESS;
+  const [data, setData] = useState(defaultWhyEss);
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
+    setData(defaultWhyEss);
 
     fetchWhyEss()
       .then((res) => {
@@ -64,10 +74,10 @@ const WhyEssSection = () => {
         const hasIndustries = Array.isArray(payload.industries);
 
         setData({
-          industries_title: payload.industries_title || DEFAULT_WHY_ESS.industries_title,
-          industries: hasIndustries ? payload.industries : DEFAULT_WHY_ESS.industries,
-          why_title: payload.why_title || DEFAULT_WHY_ESS.why_title,
-          why_description: payload.why_description ?? DEFAULT_WHY_ESS.why_description,
+          industries_title: payload.industries_title || defaultWhyEss.industries_title,
+          industries: hasIndustries && payload.industries.length > 0 ? payload.industries : defaultWhyEss.industries,
+          why_title: payload.why_title || defaultWhyEss.why_title,
+          why_description: payload.why_description ?? defaultWhyEss.why_description,
         });
       })
       .catch((err) => console.error('Error fetching Why ESS section:', err));
@@ -75,9 +85,8 @@ const WhyEssSection = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
 
-  // Play the animation when the section scrolls into view (once)
   useEffect(() => {
     const node = sectionRef.current;
     if (!node) return undefined;
@@ -101,62 +110,58 @@ const WhyEssSection = () => {
   }, []);
 
   return (
-    <section ref={sectionRef} className="w-full font-sans">
+    <section ref={sectionRef} className="w-full overflow-hidden font-sans">
       <style>{ANIMATION_CSS}</style>
 
-      {/* TOP GREY BANNER: INDUSTRIES SERVED */}
-      <div className="w-full bg-[#e8ecef] px-6 py-12 md:px-12 lg:px-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-8 md:flex-row md:justify-between">
+      <div className="w-full bg-[#e8ecef] px-4 py-8 sm:px-6 sm:py-10 md:px-12 lg:px-20 lg:py-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 sm:gap-8 md:flex-row md:justify-between">
           <h2
-            className={`text-3xl font-black text-slate-900 md:text-4xl ${
+            className={`shrink-0 text-center text-xl font-bold text-slate-800 sm:text-2xl md:text-left ${
               isVisible ? 'cap-industries-title' : 'opacity-0'
             }`}
           >
             {data.industries_title}
           </h2>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            {data.industries.map((item, index) => (
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            {data.industries.map((industry, index) => (
               <span
-                key={index}
-                className={`cursor-default rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#1b439b] hover:text-white hover:shadow-lg md:text-base ${
+                key={industry}
+                style={{ animationDelay: `${PILLS_START_MS + index * STAGGER_MS}ms` }}
+                className={`rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-xs sm:px-5 sm:py-2 sm:text-sm ${
                   isVisible ? 'cap-pill' : 'opacity-0'
                 }`}
-                style={{ animationDelay: `${PILLS_START_MS + index * STAGGER_MS}ms` }}
               >
-                {item}
+                {industry}
               </span>
             ))}
           </div>
         </div>
       </div>
 
-      {/* BOTTOM WHITE SECTION: WHY ESS SAUDI */}
-      <div className="w-full bg-white px-6 py-20 text-center md:px-12 lg:px-20">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <div className="w-full bg-white px-4 py-12 sm:px-6 sm:py-16 md:px-12 lg:px-20 lg:py-20">
+        <div className="mx-auto max-w-4xl text-center">
           <h2
-            className={`text-4xl font-black text-slate-900 md:text-5xl lg:text-6xl ${
+            className={`text-2xl font-black text-slate-900 sm:text-3xl md:text-4xl ${
               isVisible ? 'cap-why-title' : 'opacity-0'
             }`}
           >
             {data.why_title}
           </h2>
 
-          <span
-            className={`mx-auto block h-1 w-20 rounded-full bg-[#1b439b] ${
-              isVisible ? 'cap-line' : 'scale-x-0'
+          <div
+            className={`mx-auto my-4 h-1 w-16 bg-blue-600 sm:my-6 sm:w-20 ${
+              isVisible ? 'cap-line' : 'opacity-0'
             }`}
           />
 
-          {data.why_description && (
-            <p
-              className={`mx-auto max-w-3xl text-justify text-lg leading-relaxed text-slate-600 md:leading-loose ${
-                isVisible ? 'cap-why-text' : 'opacity-0'
-              }`}
-            >
-              {data.why_description}
-            </p>
-          )}
+          <p
+            className={`mx-auto max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base md:text-lg ${
+              isVisible ? 'cap-why-text' : 'opacity-0'
+            }`}
+          >
+            {data.why_description}
+          </p>
         </div>
       </div>
     </section>

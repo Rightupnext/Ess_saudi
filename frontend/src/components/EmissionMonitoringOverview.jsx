@@ -146,7 +146,7 @@ const EmissionMonitoringOverview = () => {
                 )}
 
                 {/* OVERLAY NAVIGATION ARROWS */}
-                {slides.length > 1 && (
+                {/* {slides.length > 1 && (
                   <>
                     <button
                       onClick={handlePrev}
@@ -163,7 +163,7 @@ const EmissionMonitoringOverview = () => {
                       ❯
                     </button>
                   </>
-                )}
+                )} */}
 
               </div>
 

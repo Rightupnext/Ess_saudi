@@ -1,6 +1,23 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAboutPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_DIVISIONS_DATA_AR = {
+  title: "لتقديم خدمات هندسية متكاملة وشاملة، تنقسم إي إس إس الشرق الأوسط إلى قطاعات متخصصة:",
+  image_url: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80",
+  divisions: [
+    { id: "div-1", title: "أنظمة الحريق والغاز", link_url: "/services/fire-and-gas-systems" },
+    { id: "div-2", title: "أجهزة القياس والتحليل", link_url: "/services/analytical-instrumentation" },
+    { id: "div-3", title: "تكامل أنظمة التحليل", link_url: "/analyzer-integration" },
+    { id: "div-4", title: "الأتمتة الصناعية", link_url: "/industrial-automation" },
+    { id: "div-5", title: "قطاع العمليات الصناعية", link_url: "/process-division" }
+  ],
+  description_1: "يضمن هذا التخصص دقة استثنائية وحلولاً هندسية مصممة خصيصاً لكل مرحلة من مراحل عملياتكم التشغيلية.",
+  description_2: "نستثمر باستمرار في كوادرنا الهندسية وبنيتنا التحتية، حيث يتلقى مهندسونا تدريباً متقدماً ومعتمداً من كبرى المصانع والشركات العالمية الشريكة في أوروبا والولايات المتحدة لتقديم أعلى مستويات الدعم الفني.",
+  cta_text: "تواصل معنا الآن",
+  cta_url: "/contact"
+};
 
 const DEFAULT_DIVISIONS_DATA = {
   title: "To deliver comprehensive, end-to-end service, ESS Middle East is structured into specialized divisions:",
@@ -38,33 +55,36 @@ const getDivisionRoute = (item) => {
 };
 
 const SpecializedDivisionsSection = () => {
-  const [data, setData] = useState(DEFAULT_DIVISIONS_DATA);
+  const { language, isRTL } = useLanguage();
+  const defaultDivisions = isRTL ? DEFAULT_DIVISIONS_DATA_AR : DEFAULT_DIVISIONS_DATA;
+  const [data, setData] = useState(defaultDivisions);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
+    setData(defaultDivisions);
     fetchAboutPage()
       .then((res) => {
         const payload = res?.data?.data || res?.data || res || {};
         if (payload.specialized_divisions) {
           const sec = payload.specialized_divisions;
           setData({
-            title: sec.title || DEFAULT_DIVISIONS_DATA.title,
-            image_url: sec.image_url || DEFAULT_DIVISIONS_DATA.image_url,
+            title: sec.title || defaultDivisions.title,
+            image_url: sec.image_url || defaultDivisions.image_url,
             divisions: Array.isArray(sec.divisions) && sec.divisions.length > 0
               ? sec.divisions
-              : DEFAULT_DIVISIONS_DATA.divisions,
-            description_1: sec.description_1 || DEFAULT_DIVISIONS_DATA.description_1,
-            description_2: sec.description_2 || DEFAULT_DIVISIONS_DATA.description_2,
-            cta_text: sec.cta_text || DEFAULT_DIVISIONS_DATA.cta_text,
-            cta_url: sec.cta_url || DEFAULT_DIVISIONS_DATA.cta_url
+              : defaultDivisions.divisions,
+            description_1: sec.description_1 || defaultDivisions.description_1,
+            description_2: sec.description_2 || defaultDivisions.description_2,
+            cta_text: sec.cta_text || defaultDivisions.cta_text,
+            cta_url: sec.cta_url || defaultDivisions.cta_url
           });
         }
       })
       .catch((err) => console.error('Error loading Specialized Divisions:', err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language]);
 
   // Intersection Observer — re-evaluates whenever loading OR data changes
   useEffect(() => {

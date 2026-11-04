@@ -1,6 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { fetchFooter } from '../services/footerService';
+import { useLanguage } from '../context/LanguageContext';
+
+const FOOTER_DICTIONARY_AR = {
+  'home': 'الرئيسية',
+  'about us': 'من نحن',
+  'contact us': 'اتصل بنا',
+  'fire & gas systems': 'أنظمة الحريق والغاز',
+  'analytical instrumentation': 'أجهزة التحليل الدقيقة',
+  'analyzer system integration': 'تكامل أنظمة التحليل',
+  'industrial automation': 'الأتمتة الصناعية',
+  'process division': 'قسم العمليات الصناعية',
+  'terms & conditions': 'الشروط والأحكام',
+  'privacy policy': 'سياسة الخصوصية',
+};
+
+const getFooterLabel = (text, isArabic) => {
+  if (!text) return '';
+  if (!isArabic) return text;
+  const lower = text.toLowerCase().trim();
+  return FOOTER_DICTIONARY_AR[lower] || text;
+};
 
 const DEFAULT_FOOTER = {
   bg_image_url: '',
@@ -40,6 +61,18 @@ const FALLBACK_BG_IMAGE = '';
 /* ── Contact icon box style (change colours here once) ── */
 const CONTACT_ICON_BOX_CLASS =
   'w-8 h-8 rounded-lg bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-blue-400 shrink-0 transition-all duration-300 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600';
+
+/* ── Same-page click helpers ── */
+const normalizePath = (path) => {
+  const clean = (path || '/').split(/[?#]/)[0];
+  return clean.length > 1 ? clean.replace(/\/+$/, '') : clean;
+};
+
+const scrollPageToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.documentElement.scrollTo?.({ top: 0, behavior: 'smooth' });
+  document.body.scrollTo?.({ top: 0, behavior: 'smooth' });
+};
 
 /* ── SVG icons for the Reach Us column ── */
 const IconWrap = ({ children }) => (
@@ -101,7 +134,16 @@ const SocialIcon = ({ platform }) => {
 };
 
 const Footer = () => {
+  const { language, isRTL } = useLanguage();
+  const { pathname } = useLocation();
   const [data, setData] = useState(DEFAULT_FOOTER);
+
+  // If the clicked link points to the page we're already on, scroll to top
+  const handleSamePageClick = (url) => {
+    if (normalizePath(url) === normalizePath(pathname)) {
+      scrollPageToTop();
+    }
+  };
 
   useEffect(() => {
     fetchFooter()
@@ -127,7 +169,7 @@ const Footer = () => {
         }
       })
       .catch((err) => console.error('Error fetching Footer content:', err));
-  }, []);
+  }, [language]);
 
   const activeBgImage = data.bg_image_url && data.bg_image_url.trim() !== '' 
     ? data.bg_image_url 
@@ -184,7 +226,7 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="space-y-2">
               <h4 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                QUICK LINKS
+                {isRTL ? 'روابط سريعة' : 'QUICK LINKS'}
               </h4>
               <div className="w-12 h-0.5 bg-blue-500 rounded" />
             </div>
@@ -192,8 +234,12 @@ const Footer = () => {
             <ul className="space-y-3 text-sm sm:text-base font-medium pt-1">
               {data.quick_links.map((link, idx) => (
                 <li key={link.id || idx}>
-                  <Link to={link.url || '/'} className="hover:text-blue-400 transition-colors block">
-                    {link.label}
+                  <Link
+                    to={link.url || '/'}
+                    onClick={() => handleSamePageClick(link.url)}
+                    className="hover:text-blue-400 transition-colors block"
+                  >
+                    {getFooterLabel(link.label, isRTL)}
                   </Link>
                 </li>
               ))}
@@ -204,7 +250,7 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="space-y-2">
               <h4 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                PRODUCTS
+                {isRTL ? 'منتجاتنا' : 'PRODUCTS'}
               </h4>
               <div className="w-12 h-0.5 bg-blue-500 rounded" />
             </div>
@@ -213,8 +259,12 @@ const Footer = () => {
               {data.products.map((item, idx) => (
                 <li key={item.id || idx} className="flex items-start gap-2.5">
                   <span className="text-xs text-blue-400 mt-1 shrink-0">✔</span>
-                  <Link to={item.url || '/products'} className="hover:text-blue-400 transition-colors leading-snug">
-                    {item.label}
+                  <Link
+                    to={item.url || '/products'}
+                    onClick={() => handleSamePageClick(item.url || '/products')}
+                    className="hover:text-blue-400 transition-colors leading-snug"
+                  >
+                    {getFooterLabel(item.label, isRTL)}
                   </Link>
                 </li>
               ))}
@@ -225,7 +275,7 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="space-y-2">
               <h4 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                REACH US
+                {isRTL ? 'تواصل معنا' : 'REACH US'}
               </h4>
               <div className="w-12 h-0.5 bg-blue-500 rounded" />
             </div>
@@ -280,16 +330,24 @@ const Footer = () => {
         <div className="pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400 font-medium text-center sm:text-left">
           
           <div className="flex items-center gap-3">
-            <Link to={data.terms_url} className="hover:text-slate-200 transition-colors">
-              {data.terms_label}
+            <Link
+              to={data.terms_url}
+              onClick={() => handleSamePageClick(data.terms_url)}
+              className="hover:text-slate-200 transition-colors"
+            >
+              {getFooterLabel(data.terms_label, isRTL)}
             </Link>
             <span className="text-slate-600">/</span>
-            <Link to={data.privacy_url} className="hover:text-slate-200 transition-colors">
-              {data.privacy_label}
+            <Link
+              to={data.privacy_url}
+              onClick={() => handleSamePageClick(data.privacy_url)}
+              className="hover:text-slate-200 transition-colors"
+            >
+              {getFooterLabel(data.privacy_label, isRTL)}
             </Link>
           </div>
 
-          <p>{data.copyright_text}</p>
+          <p>{isRTL ? 'حقوق الطبع والنشر © 2026 شركة الخدمات والأنظمة الأساسية - جميع الحقوق محفوظة.' : data.copyright_text}</p>
         </div>
 
       </div>

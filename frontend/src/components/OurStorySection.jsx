@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { fetchAboutStory } from '../services/aboutService';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_STORY_AR = {
+  tagline: '',
+  title: 'قصتنا: عقدان من الشراكة الموثوقة والريادة الصناعية',
+  paragraph_1:
+    'لأكثر من عقدين من الزمان، كانت شركة الأنظمة والخدمات الأساسية (ESS) حجر الزاوية في المشهد الصناعي في المنطقة. تحت إدارة فريق من الكوادر الفنية المؤهلة وذوي الخبرة العميقة، نقدم حلولاً متطورة لقطاعات النفط والغاز، والملاحة البحرية، والمجالات الصناعية عبر الشرق الأوسط. لقد منحنا تواجدنا المحلي فهماً دقيقاً للتحديات التشغيلية الفريدة والفرص الاستثمارية في دول مجلس التعاون الخليجي، مما مكننا من تلبيتها بكفاءة عالية واحترافية لا تضاهى.',
+  paragraph_2:
+    'تتعزز قدراتنا بشكل وثيق من خلال شراكاتنا الاستراتيجية مع كبرى الشركات العالمية الرائدة. توفر لنا هذه الشراكات استقراراً واسعاً وموارد تقنية هائلة والتزاماً مشتركاً بالتميز والابتكار المستمر في مجالات الغازات الصناعية، والمشاريع الكهروميكانيكية، وتصنيع الهياكل الفولاذية، وخدمات حقول النفط.',
+  paragraph_3:
+    'لقد أكسبنا هذا التكامل القوي ثقة كبرى المنشآت الحيوية في المنطقة. تشمل قاعدة عملائنا المتميزة كبرى شركات النفط والغاز البرية والبحرية، ومصانع البتروكيماويات المتقدمة، ومحطات توليد الطاقة الكهربائية، ومرافق معالجة المياه ومياه الصرف الصحي.'
+};
 
 const DEFAULT_STORY = {
   tagline: '',
@@ -12,17 +24,15 @@ const DEFAULT_STORY = {
     "This robust combination has earned us the trust of the region's most critical industries. Our distinguished client base includes major Onshore and Offshore Oil & Gas companies, leading Petrochemical producers, Power Generation plants, and Water and Waste Water Treatment operators.",
 };
 
-// Module-level memory cache for 0ms instant loading on page navigation
-let cachedStoryData = null;
-
 const OurStorySection = () => {
-  // Initialize state instantly from memory cache if available, or fall back to default
-  const [story, setStory] = useState(() => cachedStoryData || DEFAULT_STORY);
+  const { language, isRTL } = useLanguage();
+  const defaultStory = isRTL ? DEFAULT_STORY_AR : DEFAULT_STORY;
+  const [story, setStory] = useState(defaultStory);
 
   useEffect(() => {
     let isMounted = true;
+    setStory(defaultStory);
 
-    // Direct section fetch from /api/about/story
     fetchAboutStory()
       .then((res) => {
         if (!isMounted) return;
@@ -30,15 +40,13 @@ const OurStorySection = () => {
         const payload = res?.data || res || {};
 
         const freshStory = {
-          tagline: payload.tagline || DEFAULT_STORY.tagline,
-          title: payload.title || DEFAULT_STORY.title,
-          paragraph_1: payload.paragraph_1 || DEFAULT_STORY.paragraph_1,
-          paragraph_2: payload.paragraph_2 || DEFAULT_STORY.paragraph_2,
-          paragraph_3: payload.paragraph_3 || DEFAULT_STORY.paragraph_3,
+          tagline: payload.tagline || defaultStory.tagline,
+          title: payload.title || defaultStory.title,
+          paragraph_1: payload.paragraph_1 || defaultStory.paragraph_1,
+          paragraph_2: payload.paragraph_2 || defaultStory.paragraph_2,
+          paragraph_3: payload.paragraph_3 || defaultStory.paragraph_3,
         };
 
-        // Sync local state & module-level cache
-        cachedStoryData = freshStory;
         setStory(freshStory);
       })
       .catch((err) => console.error('Error loading Our Story content:', err));
@@ -46,38 +54,37 @@ const OurStorySection = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
+
+  const paragraphClass = `text-justify [text-justify:inter-word] [hyphens:auto] break-words ${
+    isRTL ? '[text-align-last:right]' : '[text-align-last:left]'
+  }`;
 
   return (
-    <section className="relative overflow-hidden bg-white px-4 py-20 text-slate-900 sm:px-6 sm:py-20">
-      {/* Soft Light Grid Accent */}
+    <section className="relative overflow-hidden bg-white px-3 py-10 text-slate-900 sm:px-6 sm:py-16 lg:py-20">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] opacity-40 [background-size:24px_24px]" />
 
-      {/* Frosted gray panel: blurred background with gray tint behind the content */}
-      <div className="relative z-10 mx-auto max-w-5xl space-y-10 rounded-3xl border border-slate-200/80 bg-slate-50/70 px-6 py-10 text-center shadow-xl backdrop-blur-md sm:px-12 sm:py-14">
-        {/* Tagline with Accent Lines */}
+      <div className="relative z-10 mx-auto max-w-5xl space-y-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-8 text-center shadow-lg backdrop-blur-md sm:space-y-8 sm:rounded-3xl sm:px-10 sm:py-12 sm:shadow-xl lg:space-y-10 lg:px-12 lg:py-14">
         {story.tagline && (
-          <div className="flex items-center justify-center gap-4">
-            <span className="h-[2px] w-16 bg-emerald-500" />
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-600 sm:text-sm">
+          <div className="flex items-center justify-center gap-2 sm:gap-4">
+            <span className="h-[2px] w-8 bg-emerald-500 sm:w-16" />
+            <span className="text-[11px] font-black uppercase tracking-widest text-emerald-600 sm:text-sm">
               {story.tagline}
             </span>
-            <span className="h-[2px] w-16 bg-emerald-500" />
+            <span className="h-[2px] w-8 bg-emerald-500 sm:w-16" />
           </div>
         )}
 
-        {/* Headline */}
         {story.title && (
-          <h2 className="mx-auto max-w-4xl text-3xl font-black uppercase leading-tight tracking-tight text-[#1E3A8A] sm:text-4xl lg:text-4xl">
+          <h2 className="mx-auto max-w-4xl break-words text-xl font-black uppercase leading-snug tracking-tight text-[#1E3A8A] sm:text-3xl lg:text-4xl">
             {story.title}
           </h2>
         )}
 
-        {/* Paragraphs */}
-        <div className="mx-auto max-w-4xl space-y-8 text-justify text-base font-normal leading-relaxed text-slate-700 sm:text-lg sm:leading-loose [text-align-last:left]">
-          {story.paragraph_1 && <p>{story.paragraph_1}</p>}
-          {story.paragraph_2 && <p>{story.paragraph_2}</p>}
-          {story.paragraph_3 && <p>{story.paragraph_3}</p>}
+        <div className="mx-auto max-w-4xl space-y-5 text-sm font-normal leading-relaxed text-slate-700 sm:space-y-6 sm:text-base md:text-lg md:leading-loose lg:space-y-8">
+          {story.paragraph_1 && <p className={paragraphClass}>{story.paragraph_1}</p>}
+          {story.paragraph_2 && <p className={paragraphClass}>{story.paragraph_2}</p>}
+          {story.paragraph_3 && <p className={paragraphClass}>{story.paragraph_3}</p>}
         </div>
       </div>
     </section>

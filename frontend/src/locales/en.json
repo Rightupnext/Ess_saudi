@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "products": "Products",
+    "systems": "Integrated Systems",
+    "services": "Projects & Services",
+    "capabilities": "Capabilities",
+    "after_sales": "After Sales",
+    "partners": "Partners",
+    "contact": "Contact Us",
+    "shop_cta": "Explore Solutions",
+    "view_all": "View All"
+  },
+  "common": {
+    "read_more": "Read More",
+    "explore": "Explore",
+    "explore_services": "Explore Our Services",
+    "contact_us": "Contact Us",
+    "get_in_touch": "Get In Touch",
+    "know_more": "Know More",
+    "view_details": "View Details",
+    "submit": "Submit",
+    "send_message": "Send Message",
+    "loading": "Loading...",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية",
+    "overview": "Overview",
+    "years_experience": "Years Experience",
+    "projects_completed": "Projects Completed",
+    "satisfaction_rate": "Satisfaction Rate",
+    "field_support": "Field Support",
+    "compliance_rate": "Compliance Rate"
+  },
+  "footer": {
+    "quick_links": "Quick Links",
+    "products_heading": "Our Products",
+    "reach_us": "Reach Us",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "copyright": "All rights reserved.",
+    "address_label": "Address",
+    "email_label": "Email",
+    "phone_label": "Phone"
+  },
+  "contact": {
+    "name_placeholder": "Your Name",
+    "email_placeholder": "Your Email Address",
+    "phone_placeholder": "Your Phone Number",
+    "message_placeholder": "How can we assist you?",
+    "success_message": "Thank you! Your message has been sent successfully.",
+    "error_message": "Failed to send message. Please try again later."
+  },
+  "admin": {
+    "translation_status": "Translation Status",
+    "translated": "Translated",
+    "pending": "Pending",
+    "failed": "Failed",
+    "manual": "Manual Override",
+    "auto_translate": "Auto-Translate Changed Fields"
+  }
+}
+

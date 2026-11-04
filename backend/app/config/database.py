@@ -1,9 +1,13 @@
 import os
+from pathlib import Path
 import certifi
 from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Load environment variables directly from backend/.env
+env_file = Path(__file__).resolve().parent.parent.parent / ".env"
+if env_file.exists():
+    load_dotenv(dotenv_path=env_file)
 load_dotenv()
 
 # Read database credentials directly from .env
@@ -18,6 +22,7 @@ is_atlas = "mongodb+srv" in MONGODB_URL
 client = AsyncIOMotorClient(
     MONGODB_URL,
     tls=is_atlas,
+    serverSelectionTimeoutMS=5000,
     tlsCAFile=certifi.where() if is_atlas else None
 )
 

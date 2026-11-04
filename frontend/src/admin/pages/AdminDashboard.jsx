@@ -248,7 +248,93 @@ const AdminDashboard = () => {
   */
   // ───────── END COMMENTED PARTNER ROUTES ─────────
 
-  // 33. CONTACT PAGE
+  // 12. ANALYZER SYSTEMS (Systems & Solutions)
+  const analyzerSystemsSections = [
+    { title: 'Analyzer Systems Banner', path: '/admin/system/analyzer/system-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Analyzer Systems Overview', path: '/admin/system/analyzer/system-overview', desc: 'Edit overview text, featured card, and introductory content.' },
+    { title: 'Analyzer Systems Applications', path: '/admin/system/analyzer/system-application', desc: 'Manage application sector cards and use-case descriptions.' },
+    { title: 'Analyzer Systems Capabilities', path: '/admin/system/analyzer/system-capbilities', desc: 'Configure engineering capabilities and feature highlights.' },
+  ];
+
+  // 13. SAMPLING SYSTEMS (Systems & Solutions)
+  const samplingSystemsSections = [
+    { title: 'Sampling Systems Banner', path: '/admin/system/samplingy/system-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Sampling Systems Overview', path: '/admin/system/samplingy/system-overview', desc: 'Edit overview text and section introductory details.' },
+    { title: 'Sampling Systems Applications', path: '/admin/system/samplingy/system-application', desc: 'Manage application sector cards and sampling use cases.' },
+    { title: 'Sampling Systems Capabilities', path: '/admin/system/samplingy/system-capbilities', desc: 'Configure capabilities text and feature highlights.' },
+  ];
+
+  // 14. INDUSTRIAL AUTOMATION (Systems & Solutions)
+  const industrialAutomationSections = [
+    { title: 'Industrial Automation Banner', path: '/admin/system/industrial/automation-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Industrial Automation Overview', path: '/admin/system/industrial/automation-overview', desc: 'Edit overview narrative and automation solutions summary.' },
+    { title: 'Industrial Automation Applications', path: '/admin/system/industrial/automation-application', desc: 'Manage automation applications and operational scope.' },
+    { title: 'Industrial Automation Capabilities', path: '/admin/system/industrial/automation-capbilities', desc: 'Configure technical capabilities and feature highlights.' },
+  ];
+
+  // 15. FIRE & GAS CONTROL (Systems & Solutions)
+  const fireGasControlSections = [
+    { title: 'Fire & Gas Control Banner', path: '/admin/system/firegas/Control-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Fire & Gas Control Overview', path: '/admin/system/firegas/Control-overview', desc: 'Edit overview text and safety control system details.' },
+    { title: 'Fire & Gas Control Applications', path: '/admin/system/firegas/Control-application', desc: 'Manage safety application sectors and protection use-cases.' },
+    { title: 'Fire & Gas Control Capabilities', path: '/admin/system/firegas/Control-capbilities', desc: 'Configure capabilities and safety compliance highlights.' },
+  ];
+
+  // 16. MASS NOTIFICATION (Systems & Solutions)
+  const massNotificationSections = [
+    { title: 'Mass Notification Banner', path: '/admin/system/mass/notification-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Mass Notification Overview', path: '/admin/system/mass/notification-overview', desc: 'Edit overview text and emergency communication systems.' },
+    { title: 'Mass Notification Applications', path: '/admin/system/mass/notification-application', desc: 'Manage notification applications and site coverage scope.' },
+    { title: 'Mass Notification Capabilities', path: '/admin/system/mass/notification-capbilities', desc: 'Configure system capabilities and notification features.' },
+  ];
+
+  // 17. POWER BACKUP (Systems & Solutions)
+  const powerBackupSections = [
+    { title: 'Power Backup Banner', path: '/admin/system/power/backup-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Power Backup Overview', path: '/admin/system/power/backup-overview', desc: 'Edit overview text and power continuity solutions.' },
+    { title: 'Power Backup Applications', path: '/admin/system/power/backup-application', desc: 'Manage industrial backup power applications.' },
+    { title: 'Power Backup Capabilities', path: '/admin/system/power/backup-capbilities', desc: 'Configure capabilities and power specification highlights.' },
+  ];
+
+  // 18. EMISSION MONITORING (Systems & Solutions)
+  const emissionMonitoringSections = [
+    { title: 'Emission Monitoring Banner', path: '/admin/system/emission/monitoring-banner', desc: 'Manage hero banner title, tagline, and background image.' },
+    { title: 'Emission Monitoring Overview', path: '/admin/system/emission/monitoring-overview', desc: 'Edit overview text and emission compliance narrative.' },
+    { title: 'Emission Monitoring Applications', path: '/admin/system/emission/monitoring-application', desc: 'Manage monitoring applications and environmental sectors.' },
+    { title: 'Emission Monitoring Capabilities', path: '/admin/system/emission/monitoring-capbilities', desc: 'Configure continuous emission monitoring capabilities.' },
+  ];
+
+  // 19. SYSTEM SOLUTIONS
+  const systemSolutionsSections = [
+    { title: 'System Solutions Banner', path: '/admin/system/solutions-banner', desc: 'Manage main header title, tagline, and hero background.' },
+    { title: 'System Solutions Overview', path: '/admin/system/solutions-overview', desc: 'Edit system integration and engineering solutions overview.' },
+    { title: 'System Solutions Grid', path: '/admin/system/solutions-grid', desc: 'Manage turnkey solution cards, icons, and specifications.' },
+  ];
+
+  // 20. PROJECT SERVICES
+  const projectServicesSections = [
+    { title: 'Project Services Banner', path: '/admin/project/services-banner', desc: 'Manage services hero banner, title, and background visual.' },
+    { title: 'Project Services Overview', path: '/admin/project/services-overview', desc: 'Edit project lifecycle services and engineering overview.' },
+    { title: 'Project Services Grid', path: '/admin/project/services-grid', desc: 'Manage project execution service cards and details.' },
+  ];
+
+  // 21. CAPABILITIES PAGE
+  const capabilitiesSections = [
+    { title: 'Capabilities Banner', path: '/admin/project/capabilities-banner', desc: 'Manage capabilities hero banner title and background image.' },
+    { title: 'Capabilities Overview', path: '/admin/project/capabilities-overview', desc: 'Edit company capabilities narrative and technical overview.' },
+    { title: 'Capabilities Execution', path: '/admin/project/capabilities-execution', desc: 'Manage project execution scope, methodologies, and phases.' },
+    { title: 'Capabilities Why Saudi', path: '/admin/project/capabilities-whysaudi', desc: 'Configure local value, Saudi Vision 2030, and competitive strengths.' },
+  ];
+
+  // 22. AFTER SALES PAGE
+  const afterSalesSections = [
+    { title: 'After Sales Banner', path: '/admin/project/aftersales-banner', desc: 'Manage after-sales hero banner title and background graphic.' },
+    { title: 'After Sales Overview', path: '/admin/project/aftersales-overview', desc: 'Edit maintenance support, SLA agreements, and overview text.' },
+    { title: 'After Sales Service Scope', path: '/admin/project/aftersales-servicescope', desc: 'Manage service scope items, inspection tiers, and repair coverage.' },
+    { title: 'After Sales Why Us', path: '/admin/project/aftersales-whyus', desc: 'Configure key benefits, response time guarantees, and why choose us.' },
+  ];
+
+  // 23. CONTACT PAGE
   const contactPageSections = [
     { title: 'Contact Hero', path: '/admin/contact/hero', desc: 'Edit header title, subtitle, and contact banner background.' },
     { title: 'Contact Section', path: '/admin/contact/section', desc: 'Manage form field labels, locations, email, phone, and social links.' },
@@ -301,7 +387,18 @@ const AdminDashboard = () => {
     { num: 9, emoji: '🔩', label: 'Process Instrumentation (Product)', badge: 'Product', bg: 'bg-violet-50 text-violet-600', items: processInstSections },
     { num: 10, emoji: '⬆️', label: 'Upstream Instrumentation (Product)', badge: 'Product', bg: 'bg-teal-50 text-teal-600', items: upstreamSections },
     { num: 11, emoji: '🔔', label: 'Beacons & Sounders (Product)', badge: 'Product', bg: 'bg-yellow-50 text-yellow-700', items: beaconsSections },
-    // { num: 12, emoji: '🤝', label: 'Partners Page', badge: 'Partners Page', bg: 'bg-amber-50 text-amber-600', items: partnersPageSections },
+    { num: 12, emoji: '⚙️', label: 'Analyzer Systems (Systems & Solutions)', badge: 'System', bg: 'bg-emerald-50 text-emerald-700', items: analyzerSystemsSections },
+    { num: 13, emoji: '🧪', label: 'Sampling Systems (Systems & Solutions)', badge: 'System', bg: 'bg-blue-50 text-blue-700', items: samplingSystemsSections },
+    { num: 14, emoji: '🤖', label: 'Industrial Automation (Systems & Solutions)', badge: 'System', bg: 'bg-indigo-50 text-indigo-700', items: industrialAutomationSections },
+    { num: 15, emoji: '🧯', label: 'Fire & Gas Control (Systems & Solutions)', badge: 'System', bg: 'bg-rose-50 text-rose-700', items: fireGasControlSections },
+    { num: 16, emoji: '🚨', label: 'Mass Notification (Systems & Solutions)', badge: 'System', bg: 'bg-amber-50 text-amber-700', items: massNotificationSections },
+    { num: 17, emoji: '⚡', label: 'Power Backup (Systems & Solutions)', badge: 'System', bg: 'bg-yellow-50 text-yellow-800', items: powerBackupSections },
+    { num: 18, emoji: '🌫️', label: 'Emission Monitoring (Systems & Solutions)', badge: 'System', bg: 'bg-teal-50 text-teal-700', items: emissionMonitoringSections },
+    { num: 19, emoji: '⚙️', label: 'System Solutions', badge: 'Solutions', bg: 'bg-purple-50 text-purple-700', items: systemSolutionsSections },
+    { num: 20, emoji: '🏗️', label: 'Project Services', badge: 'Services', bg: 'bg-cyan-50 text-cyan-700', items: projectServicesSections },
+    { num: 21, emoji: '🛠️', label: 'Capabilities Page', badge: 'Capabilities', bg: 'bg-sky-50 text-sky-700', items: capabilitiesSections },
+    { num: 22, emoji: '🤝', label: 'After Sales Page', badge: 'After Sales', bg: 'bg-emerald-50 text-emerald-800', items: afterSalesSections },
+    // { num: 23, emoji: '🤝', label: 'Partners Page', badge: 'Partners Page', bg: 'bg-amber-50 text-amber-600', items: partnersPageSections },
 
     // ───────── INDIVIDUAL PARTNER ROUTES (13–32) — COMMENTED OUT ─────────
     // { num: 13, emoji: '🏷️', label: 'AGC Instruments', badge: 'Partner', bg: 'bg-lime-50 text-lime-600', items: agcSections },
@@ -326,7 +423,7 @@ const AdminDashboard = () => {
     // { num: 32, emoji: '🔧', label: 'Vogelsang', badge: 'Partner', bg: 'bg-amber-50 text-amber-700', items: vogelsangSections },
     // ───────── END COMMENTED PARTNER ROUTES ─────────
 
-    { num: 12, emoji: '📞', label: 'Contact Page', badge: 'Contact Page', bg: 'bg-rose-50 text-rose-600', items: contactPageSections },
+    { num: 23, emoji: '📞', label: 'Contact Page', badge: 'Contact Page', bg: 'bg-rose-50 text-rose-600', items: contactPageSections },
   ];
 
   return (

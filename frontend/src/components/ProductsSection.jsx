@@ -1,6 +1,42 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchHomePage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_PRODUCTS_AR = {
+  tagline: 'الأجهزة والمعدات الصناعية',
+  title: 'منتجاتنا',
+  description: 'مصممة لتحمل الضغوط الشديدة والبيئات المسببة للتآكل ودورات العمل الشاقة.',
+  items: [
+    {
+      id: 'prod-1',
+      title: 'أجهزة التحليل الدقيقة',
+      description: '',
+      spec_code: '',
+      image_url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
+      details_url: '/products/analytical',
+      btn_text: 'عرض التفاصيل'
+    },
+    {
+      id: 'prod-2',
+      title: 'الأتمتة الصناعية',
+      description: '',
+      spec_code: '',
+      image_url: 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=800&q=80',
+      details_url: '/products/automation',
+      btn_text: 'عرض التفاصيل'
+    },
+    {
+      id: 'prod-3',
+      title: 'تكامل أنظمة التحليل',
+      description: '',
+      spec_code: '',
+      image_url: 'https://images.unsplash.com/photo-1504917599217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80',
+      details_url: '/products/system-integration',
+      btn_text: 'عرض التفاصيل'
+    }
+  ]
+};
 
 /* Marquee settings */
 const REPEATS_PER_HALF = 3;      // how many times the item list repeats in one half of the track
@@ -46,12 +82,15 @@ const DEFAULT_PRODUCTS = {
 };
 
 const ProductsSection = () => {
-  const [data, setData] = useState(DEFAULT_PRODUCTS);
+  const { language, isRTL } = useLanguage();
+  const defaultProducts = isRTL ? DEFAULT_PRODUCTS_AR : DEFAULT_PRODUCTS;
+  const [data, setData] = useState(defaultProducts);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const gridRef = useRef(null);
 
   useEffect(() => {
+    setData(defaultProducts);
     fetchHomePage()
       .then((res) => {
         const payload = res?.data?.data || res?.data || res || {};
@@ -62,19 +101,19 @@ const ProductsSection = () => {
             setData((prev) => ({ ...prev, items: rawSection }));
           } else if (typeof rawSection === 'object' && rawSection.items) {
             setData({
-              tagline: rawSection.tagline ?? DEFAULT_PRODUCTS.tagline,
-              title: rawSection.title ?? DEFAULT_PRODUCTS.title,
-              description: rawSection.description ?? DEFAULT_PRODUCTS.description,
+              tagline: rawSection.tagline ?? defaultProducts.tagline,
+              title: rawSection.title ?? defaultProducts.title,
+              description: rawSection.description ?? defaultProducts.description,
               items: Array.isArray(rawSection.items) && rawSection.items.length > 0 
                 ? rawSection.items 
-                : DEFAULT_PRODUCTS.items
+                : defaultProducts.items
             });
           }
         }
       })
       .catch((err) => console.error('Error loading Products section:', err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (loading || !gridRef.current) return;
@@ -271,9 +310,12 @@ const ProductsSection = () => {
         </div>
       </div>
 
-      {/* SCROLLING PRODUCT ROW (full width, right to left) */}
+      {/* SCROLLING PRODUCT ROW (full width, right to left)
+          dir="ltr" keeps the track starting at the left edge even in Arabic,
+          so translateX(-50%) loops seamlessly in both languages. */}
       <div
         ref={gridRef}
+        dir="ltr"
         className={`products-marquee-viewport mt-10 overflow-hidden py-4 transition-opacity duration-700 ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
@@ -288,6 +330,7 @@ const ProductsSection = () => {
               <div
                 key={`${isCopy ? 'copy' : 'main'}-${item.id || item._id || index}-${index}`}
                 aria-hidden={isCopy}
+                dir={isRTL ? 'rtl' : 'ltr'}
                 className="shrink-0 flex w-[80vw] max-w-[320px] sm:w-[420px] sm:max-w-none pr-4 sm:pr-8"
               >
                 {renderProductCard(item, index)}

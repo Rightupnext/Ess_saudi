@@ -145,7 +145,7 @@ const MassNotificationOverview = () => {
                 )}
 
                 {/* OVERLAY NAVIGATION ARROWS */}
-                {slides.length > 1 && (
+                {/* {slides.length > 1 && (
                   <>
                     <button
                       onClick={handlePrev}
@@ -162,7 +162,7 @@ const MassNotificationOverview = () => {
                       ❯
                     </button>
                   </>
-                )}
+                )} */}
 
               </div>
 

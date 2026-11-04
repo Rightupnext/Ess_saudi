@@ -1,6 +1,41 @@
 import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchHomePage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_SLIDES_AR = [
+  {
+    image_url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1920&q=80',
+    tagline: 'القوة الموثوقة في الأتمتة الصناعية',
+    main_title: 'الأنظمة والخدمات الأساسية',
+    subtitle: 'ريادة عالمية في الأتمتة الدقيقة والتصنيع الذكي',
+    description: 'تحسين المصانع والعمليات الهندسية المتقدمة لتعزيز الكفاءة التشغيلية والسلامة الصناعية.',
+    primary_btn_text: 'استكشف خدماتنا',
+    primary_btn_url: '/services',
+    secondary_btn_text: 'شاهد نظرة عامة',
+    secondary_btn_url: '/overview',
+    stats: [
+      { value: '75+', label: 'سنوات خبرة' },
+      { value: '50K+', label: 'مشروع منجز' },
+      { value: '98%', label: 'نسبة الرضا' }
+    ]
+  },
+  {
+    image_url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80',
+    tagline: 'دقة تسليم المفتاح ودعم الهندسة والمشتريات والبناء',
+    main_title: 'أفكار هندسية. تمكين الصناعات.',
+    subtitle: 'أسطول آلات ثقيلة وتكامل تقني متطور',
+    description: 'تقديم قدرات هندسية عالمية المستوى ودعم ميداني على مدار الساعة.',
+    primary_btn_text: 'ملف الشركة',
+    primary_btn_url: '/about',
+    secondary_btn_text: 'قدراتنا الهندسية',
+    secondary_btn_url: '/capabilities',
+    stats: [
+      { value: '24/7', label: 'دعم ميداني' },
+      { value: '100%', label: 'نسبة الامتثال' }
+    ]
+  }
+];
 
 const DEFAULT_SLIDES = [
   {
@@ -52,6 +87,7 @@ const TITLE_FONT_SIZE = 'clamp(1.75rem, 4vw, 3.5rem)';
 const TEXT_SHADOW = '0 4px 20px rgba(0,0,0,0.85)';
 
 const HeroSection = () => {
+  const { language, isRTL } = useLanguage();
   const [heroData, setHeroData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -76,7 +112,7 @@ const HeroSection = () => {
       });
 
     return () => { isMounted = false; };
-  }, []);
+  }, [language]);
 
   const rawSlides = heroData?.slides;
   const slides = Array.isArray(rawSlides) && rawSlides.length > 0 
@@ -94,7 +130,7 @@ const HeroSection = () => {
         secondary_btn_url: heroData?.secondary_btn_url || '',
         stats: heroData?.stats || []
       }]
-    : DEFAULT_SLIDES;
+    : (isRTL ? DEFAULT_SLIDES_AR : DEFAULT_SLIDES);
 
   useEffect(() => {
     slides.forEach((slide) => {

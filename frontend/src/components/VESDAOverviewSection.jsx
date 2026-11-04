@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { fetchVESDAOverview } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 const PARAGRAPH_CLASS =
-  'text-justify [text-justify:inter-word] [hyphens:none] [text-align-last:left]';
+  'text-justify [text-justify:inter-word] [hyphens:none]';
 
 const PARAGRAPH_TEXT_SIZE = 'text-base md:text-lg';
 
@@ -13,8 +14,20 @@ const NAV_BUTTON_CLASS =
 const GRAY_PANEL_CLASS =
   'relative flex flex-1 flex-col items-center justify-center self-stretch p-8 lg:p-10 lg:pl-28';
 
+// Arabic: panel is on the left, so extra padding goes on the right (slanted edge side)
+const GRAY_PANEL_CLASS_RTL =
+  'relative flex flex-1 flex-col items-center justify-center self-stretch p-8 lg:p-10 lg:pr-28';
+
 // Single slanted edge: top starts further right, bottom starts at the left
 const EDGE_CLIP = 'lg:[clip-path:polygon(120px_0,100%_0,100%_100%,0_100%)]';
+
+// Arabic: mirrored slanted edge (on the right side of the left panel)
+const EDGE_CLIP_RTL =
+  'lg:[clip-path:polygon(0_0,calc(100%_-_120px)_0,100%_100%,0_100%)]';
+
+// Text column padding (padding on the side facing the image panel)
+const TEXT_COLUMN_CLASS = 'flex flex-1 items-center p-6 md:p-10 lg:py-14 lg:pr-14';
+const TEXT_COLUMN_CLASS_RTL = 'flex flex-1 items-center p-6 md:p-10 lg:py-14 lg:pl-14';
 
 // Slide animation (SLIDE_MS must match SLIDE_DURATION)
 const SLIDE_DURATION = 'duration-500';
@@ -23,19 +36,39 @@ const SLIDE_MS = 500;
 // Auto-scroll interval (milliseconds)
 const AUTO_SLIDE_MS = 5000;
 
-// Single gray panel background layer
-const PanelBackground = () => (
+// Default text per language (used until / unless the API returns its own text)
+const DEFAULT_TEXT_EN = {
+  paragraph_1:
+    'For control rooms, electrical rooms, cable galleries, and other high-value or hard-to-access spaces, early smoke detection can be the difference between a minor incident and significant downtime. ESS Saudi supplies aspirating smoke detection (ASD) systems and conventional fire alarm devices from internationally recognized manufacturers, providing very-early-warning fire detection well ahead of visible smoke or flame.',
+  paragraph_2:
+    'Our offering includes aspirating smoke detectors, addressable fire alarm panels, detectors, call points, and notification devices, engineered to integrate with plant-wide fire and gas control systems.',
+};
+
+const DEFAULT_TEXT_AR = {
+  paragraph_1:
+    'في غرف التحكم والغرف الكهربائية وممرات الكابلات وغيرها من الأماكن عالية القيمة أو صعبة الوصول، قد يكون الكشف المبكر عن الدخان هو الفارق بين حادث بسيط وتوقف كبير عن العمل. توفر ESS السعودية أنظمة الكشف عن الدخان بالسحب (ASD) وأجهزة إنذار الحريق التقليدية من شركات مصنّعة عالمية معروفة، لتقديم إنذار مبكر جداً بالحريق قبل ظهور الدخان أو اللهب بوقت طويل.',
+  paragraph_2:
+    'تشمل منتجاتنا كواشف الدخان بالسحب، ولوحات إنذار الحريق العنوانية، والكواشف، ونقاط النداء، وأجهزة التنبيه، وقد صُمّمت للتكامل مع أنظمة التحكم في الحريق والغاز على مستوى المصنع.',
+};
+
+const LOADING_TEXT_EN = 'Loading overview...';
+const LOADING_TEXT_AR = 'جارٍ التحميل...';
+
+// Single gray panel background layer (extends toward the screen edge on the image side)
+const PanelBackground = ({ isRTL }) => (
   <div
-    className={`pointer-events-none absolute inset-y-0 left-0 right-0 bg-slate-100 lg:-right-[50vw] ${EDGE_CLIP}`}
+    className={`pointer-events-none absolute inset-y-0 left-0 right-0 bg-slate-100 ${
+      isRTL ? `lg:-left-[50vw] ${EDGE_CLIP_RTL}` : `lg:-right-[50vw] ${EDGE_CLIP}`
+    }`}
   />
 );
 
 const VESDAOverviewSection = () => {
+  const { language, isRTL } = useLanguage();
+  const defaultText = isRTL ? DEFAULT_TEXT_AR : DEFAULT_TEXT_EN;
+
   const [data, setData] = useState({
-    paragraph_1:
-      'For control rooms, electrical rooms, cable galleries, and other high-value or hard-to-access spaces, early smoke detection can be the difference between a minor incident and significant downtime. ESS Saudi supplies aspirating smoke detection (ASD) systems and conventional fire alarm devices from internationally recognized manufacturers, providing very-early-warning fire detection well ahead of visible smoke or flame.',
-    paragraph_2:
-      'Our offering includes aspirating smoke detectors, addressable fire alarm panels, detectors, call points, and notification devices, engineered to integrate with plant-wide fire and gas control systems.',
+    ...defaultText,
     carousel_images: [],
   });
 
@@ -44,9 +77,10 @@ const VESDAOverviewSection = () => {
   // Turned off briefly when snapping from the cloned slide back to the real first slide
   const [withTransition, setWithTransition] = useState(true);
 
+  // Reload whenever the language changes
   useEffect(() => {
     loadOverviewData();
-  }, []);
+  }, [language]);
 
   const totalSlides = data.carousel_images?.length || 0;
 
@@ -92,10 +126,19 @@ const VESDAOverviewSection = () => {
   const loadOverviewData = async () => {
     try {
       setLoading(true);
+      // Show the right-language defaults right away
+      setData((prev) => ({ ...prev, ...defaultText }));
+
       const res = await fetchVESDAOverview();
       const content = res?.data?.data || res?.data || res;
       if (content) {
-        setData((prev) => ({ ...prev, ...content }));
+        setData((prev) => ({
+          ...prev,
+          ...content,
+          // empty / missing text from the API falls back to the language default
+          paragraph_1: content.paragraph_1 || defaultText.paragraph_1,
+          paragraph_2: content.paragraph_2 || defaultText.paragraph_2,
+        }));
         setActiveSlide(0);
       }
     } catch (err) {
@@ -127,46 +170,64 @@ const VESDAOverviewSection = () => {
     setActiveSlide((prev) => (prev >= slides.length ? prev : prev + 1));
   };
 
+  // Paragraph alignment follows the language direction
+  const paragraphClass = `${PARAGRAPH_CLASS} ${
+    isRTL ? '[text-align-last:right]' : '[text-align-last:left]'
+  }`;
+
   if (loading) {
     return (
       <div className="flex h-64 w-full items-center justify-center bg-white text-slate-700">
         <div className="text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-sky-600 border-r-transparent"></div>
-          <p className="mt-2 text-xs font-semibold">Loading overview...</p>
+          <p className="mt-2 text-xs font-semibold">
+            {isRTL ? LOADING_TEXT_AR : LOADING_TEXT_EN}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <section className="relative w-full overflow-hidden bg-white font-sans text-slate-700">
-      <div className="mx-auto flex min-h-[500px] w-full max-w-7xl flex-col lg:flex-row">
+    // Section stays dir="ltr" so the slider offset works the same in both languages.
+    // In Arabic, lg:flex-row-reverse puts the text on the right and the image on the left.
+    <section
+      dir="ltr"
+      className="relative w-full overflow-hidden bg-white font-sans text-slate-700"
+    >
+      <div
+        className={`mx-auto flex min-h-[500px] w-full max-w-7xl flex-col ${
+          isRTL ? 'lg:flex-row-reverse' : 'lg:flex-row'
+        }`}
+      >
 
-        {/* LEFT COLUMN: TEXT CONTENT */}
-        <div className="flex flex-1 items-center p-6 md:p-10 lg:py-14 lg:pr-14">
-          <div className="flex w-full gap-6">
+        {/* TEXT CONTENT (right in Arabic, left in English) */}
+        <div className={isRTL ? TEXT_COLUMN_CLASS_RTL : TEXT_COLUMN_CLASS}>
+          {/* dir here puts the accent line on the right side in Arabic */}
+          <div dir={isRTL ? 'rtl' : 'ltr'} className="flex w-full gap-6">
 
             {/* Thin accent line */}
             <div className="hidden w-[3px] shrink-0 bg-[#1b439b] sm:block" />
 
             <div
-              lang="en"
+              lang={isRTL ? 'ar' : 'en'}
+              dir={isRTL ? 'rtl' : 'ltr'}
               className={`space-y-5 leading-relaxed text-slate-600 md:leading-[1.8] ${PARAGRAPH_TEXT_SIZE}`}
             >
               {data.paragraph_1 && (
-                <p className={PARAGRAPH_CLASS}>{data.paragraph_1}</p>
+                <p className={paragraphClass}>{data.paragraph_1}</p>
               )}
               {data.paragraph_2 && (
-                <p className={PARAGRAPH_CLASS}>{data.paragraph_2}</p>
+                <p className={paragraphClass}>{data.paragraph_2}</p>
               )}
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: SLANTED GRAY PANEL + SLIDING IMAGE */}
-        <div className={GRAY_PANEL_CLASS}>
+        {/* SLANTED GRAY PANEL + SLIDING IMAGE (left in Arabic, right in English) */}
+        <div className={isRTL ? GRAY_PANEL_CLASS_RTL : GRAY_PANEL_CLASS}>
 
-          <PanelBackground />
+          <PanelBackground isRTL={isRTL} />
 
           {/* IMAGE STAGE */}
           <div className="relative h-72 w-full max-w-lg md:h-96">

@@ -11,4 +11,17 @@
   body {
     font-family: "Poppins", sans-serif;
   }
+
+  html[dir="rtl"],
+  html[dir="rtl"] body {
+    font-family: "Cairo", "Poppins", sans-serif;
+  }
+}
+
+.font-arabic {
+  font-family: "Cairo", sans-serif;
+}
+
+[dir="rtl"] .rtl-mirror {
+  transform: scaleX(-1);
 }

@@ -365,11 +365,10 @@ export const NAV_GROUPS = [
     label: 'Sampling Systems',
     icon: '🧪',
     paths: [
-      { label: 'Sampling  Banner', path: '/admin/system/samplingy/system-banner' },
-      { label: 'Sampling  Overview ', path: '/admin/system/samplingy/system-overview' },
-      { label: 'Sampling  Application', path: '/admin/system/samplingy/system-application ' },
-      { label: 'Sampling  Capbilities', path: '/admin/system/samplingy/system-capbilities' },
-
+      { label: 'Sampling Banner', path: '/admin/system/samplingy/system-banner' },
+      { label: 'Sampling Overview', path: '/admin/system/samplingy/system-overview' },
+      { label: 'Sampling Application', path: '/admin/system/samplingy/system-application' },
+      { label: 'Sampling Capabilities', path: '/admin/system/samplingy/system-capbilities' },
     ],
   },
 
@@ -378,11 +377,10 @@ export const NAV_GROUPS = [
     label: 'Industrial auto',
     icon: '🤖',
     paths: [
-      { label: 'Industrial  Banner', path: '/admin/system/industrial/automation-banner' },
-      { label: 'Industrial  Overview ', path: '/admin/system/industrial/automation-overview' },
-      { label: 'Industrial  Application', path: '/admin/system/industrial/automation-application ' },
-      { label: 'Industrial  Capbilities', path: '/admin/system/industrial/automation-capbilities' },
-
+      { label: 'Industrial Banner', path: '/admin/system/industrial/automation-banner' },
+      { label: 'Industrial Overview', path: '/admin/system/industrial/automation-overview' },
+      { label: 'Industrial Application', path: '/admin/system/industrial/automation-application' },
+      { label: 'Industrial Capabilities', path: '/admin/system/industrial/automation-capbilities' },
     ],
   },
 
@@ -504,6 +502,7 @@ export const NAV_GROUPS = [
 export const GLOBAL_SETTINGS = [
   { label: 'Navbar Settings', path: '/admin/navbar' },
   { label: 'Footer Settings', path: '/admin/footer' },
+  { label: 'Translations (EN/AR)', path: '/admin/translations' },
 ];
 
 // ── Hook ──────────────────────────────────────────────────────────────────────

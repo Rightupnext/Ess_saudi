@@ -1,6 +1,24 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchHomePage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_ABOUT_AR = {
+  tagline: 'إي إس إس الشرق الأوسط',
+  title: 'مرحبًا بكم في شركة الأنظمة والخدمات الأساسية',
+  description: 'تعتبر شركة الأنظمة والخدمات الأساسية (ESS الشرق الأوسط) شركة خدمات هندسية معتمدة وفقًا لمعايير ISO 9001:2015 و ISO 14001:2015 و ISO 45001:2018 ومقرها في الدوحة، قطر. مع أكثر من عقدين من الخبرة في الشرق الأوسط، نقدم حلولاً هندسية بيئية وأجهزة قياس وتحكم للقطاعات الصناعية والتجارية.',
+  secondary_description: '',
+  description_line_height: 1.8,
+  description_spacing: 16,
+  features: [],
+  mission_statement: '',
+  vision_statement: '',
+  cta_text: 'اختر خدماتنا',
+  cta_url: '/about',
+  image_url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
+  floating_badge_title: '',
+  floating_badge_subtitle: ''
+};
 
 const DEFAULT_ABOUT = {
   tagline: 'ESSME',
@@ -20,6 +38,8 @@ const DEFAULT_ABOUT = {
 };
 
 const AboutSection = () => {
+  const { language, isRTL } = useLanguage();
+  const defaultFallback = isRTL ? DEFAULT_ABOUT_AR : DEFAULT_ABOUT;
   const [aboutData, setAboutData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
@@ -33,15 +53,15 @@ const AboutSection = () => {
         if (payload.about) {
           setAboutData(payload.about);
         } else {
-          setAboutData(DEFAULT_ABOUT);
+          setAboutData(defaultFallback);
         }
       })
       .catch((err) => {
         console.error('Error fetching about section:', err);
-        setAboutData(DEFAULT_ABOUT);
+        setAboutData(defaultFallback);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (loading || !sectionRef.current) return;

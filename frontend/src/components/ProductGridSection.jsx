@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Users, CircleDot, Layers, Share2, Package, ArrowRight } from 'lucide-react';
+import { Flame, Users, CircleDot, Layers, Share2, Package, ArrowRight, ArrowLeft } from 'lucide-react';
 import { fetchProductsPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
-// Icon Map fallback for dynamic Lucide Icon rendering
 const ICON_MAP = {
   Flame: Flame,
   Users: Users,
@@ -12,11 +12,9 @@ const ICON_MAP = {
   Share2: Share2,
 };
 
-// Animation settings
-const CARD_STAGGER_MS = 100; // delay between each card's entrance
-const REVEAL_THRESHOLD = 0.15; // how much of the section must be visible to start
+const CARD_STAGGER_MS = 100;
+const REVEAL_THRESHOLD = 0.15;
 
-// Formats relative paths (/uploads/image.png) into absolute backend URLs
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000')
   .replace(/\/api\/?$/, '')
   .replace(/\/+$/, '');
@@ -28,6 +26,44 @@ const formatImageUrl = (url) => {
   if (trimmed.startsWith('/')) return `${API_BASE_URL}${trimmed}`;
   return `${API_BASE_URL}/${trimmed}`;
 };
+
+const DEFAULT_ITEMS_AR = [
+  {
+    id: 'fire-and-gas-systems',
+    title: 'أنظمة الحريق والغاز',
+    icon_name: 'Flame',
+    button_text: 'المزيد من التفاصيل',
+    button_link: '/products/fire-and-gas-systems',
+  },
+  {
+    id: 'analytical-instrumentation',
+    title: 'أجهزة القياس والتحليل',
+    icon_name: 'Users',
+    button_text: 'المزيد من التفاصيل',
+    button_link: '/products/analytical-instrumentation',
+  },
+  {
+    id: 'analyzer-system-integration',
+    title: 'تكامل أنظمة التحليل',
+    icon_name: 'CircleDot',
+    button_text: 'المزيد من التفاصيل',
+    button_link: '/products/analyzer-system-integration',
+  },
+  {
+    id: 'industrial-automation',
+    title: 'الأتمتة الصناعية',
+    icon_name: 'Layers',
+    button_text: 'المزيد من التفاصيل',
+    button_link: '/products/industrial-automation',
+  },
+  {
+    id: 'process-division',
+    title: 'قطاع العمليات الصناعية',
+    icon_name: 'Share2',
+    button_text: 'المزيد من التفاصيل',
+    button_link: '/products/process-division',
+  },
+];
 
 const DEFAULT_ITEMS = [
   {
@@ -68,13 +104,16 @@ const DEFAULT_ITEMS = [
 ];
 
 const ProductGridSection = () => {
-  const [items, setItems] = useState(DEFAULT_ITEMS);
+  const { language, isRTL } = useLanguage();
+  const defaultItems = isRTL ? DEFAULT_ITEMS_AR : DEFAULT_ITEMS;
+  const [items, setItems] = useState(defaultItems);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
+    setItems(defaultItems);
 
     fetchProductsPage()
       .then((res) => {
@@ -97,9 +136,8 @@ const ProductGridSection = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
 
-  // Start the card animation when the section scrolls into view
   useEffect(() => {
     if (loading || !sectionRef.current) return;
 
@@ -134,22 +172,7 @@ const ProductGridSection = () => {
       ref={sectionRef}
       className="bg-gradient-to-b from-slate-50 to-slate-100 py-16 px-4 sm:px-6 lg:px-12"
     >
-      {/* Card entrance animation */}
-      <style>{`
-        @keyframes cardFadeUp {
-          from { opacity: 0; transform: translateY(32px) scale(0.96); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .card-enter {
-          animation: cardFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .card-enter { animation: none; }
-        }
-      `}</style>
-
       <div className="max-w-7xl mx-auto">
-        {/* 4 CARDS PER ROW ON LARGE SCREENS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-stretch gap-6">
           {items.map((item, index) => {
             const IconComponent = ICON_MAP[item.icon_name] || Package;
@@ -160,13 +183,11 @@ const ProductGridSection = () => {
                 key={item.id || item.title}
                 style={{ animationDelay: `${index * CARD_STAGGER_MS}ms` }}
                 className={`${
-                  isVisible ? 'card-enter' : 'opacity-0'
-                } relative overflow-hidden w-full bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center shadow-sm hover:shadow-xl hover:border-blue-200 hover:-translate-y-2 transition-all duration-300 group`}
+                  isVisible ? 'opacity-100' : 'opacity-0'
+                } relative overflow-hidden w-full bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center shadow-xs hover:shadow-xl hover:border-blue-200 hover:-translate-y-2 transition-all duration-300 group`}
               >
-                {/* TOP ACCENT BAR (grows in on hover) */}
                 <span className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-[#1E3A8A] to-[#155CFB] scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-500" />
 
-                {/* LOGO / ICON DISPLAY CONTAINER */}
                 <div className="h-20 w-full flex items-center justify-center mb-4">
                   {logoUrl ? (
                     <img
@@ -181,21 +202,23 @@ const ProductGridSection = () => {
                   )}
                 </div>
 
-                {/* CARD TITLE */}
                 <div className="flex-grow flex items-center justify-center mb-6">
                   <h3 className="text-slate-900 group-hover:text-blue-900 text-base md:text-lg font-bold leading-snug transition-colors duration-300">
                     {item.title}
                   </h3>
                 </div>
 
-                {/* BUTTON CTA */}
                 <div className="w-full mt-auto flex justify-center">
                   <Link
                     to={item.button_link || '#'}
-                    className="inline-flex items-center justify-center gap-2 w-full max-w-[160px] bg-[#1E3A8A] hover:bg-[#155CFB] text-white text-xs font-black tracking-wider uppercase py-2.5 px-4 rounded-full shadow transition-all active:scale-95 text-center"
+                    className="inline-flex items-center justify-center gap-2 w-full max-w-[160px] bg-[#1E3A8A] hover:bg-[#155CFB] text-white text-xs font-black tracking-wider uppercase py-2.5 px-4 rounded-full shadow-xs transition-all active:scale-95 text-center"
                   >
-                    {item.button_text || 'KNOW MORE'}
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    <span>{item.button_text || (isRTL ? 'المزيد' : 'KNOW MORE')}</span>
+                    {isRTL ? (
+                      <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
+                    ) : (
+                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    )}
                   </Link>
                 </div>
               </div>

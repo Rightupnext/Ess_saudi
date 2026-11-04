@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "about": "من نحن",
+    "products": "المنتجات",
+    "systems": "الأنظمة المتكاملة",
+    "services": "المشاريع والخدمات",
+    "capabilities": "القدرات الهندسية",
+    "after_sales": "خدمات ما بعد البيع",
+    "partners": "شركاؤنا",
+    "contact": "اتصل بنا",
+    "shop_cta": "استكشف الحلول",
+    "view_all": "عرض الكل"
+  },
+  "common": {
+    "read_more": "اقرأ المزيد",
+    "explore": "استكشف",
+    "explore_services": "استكشف خدماتنا",
+    "contact_us": "اتصل بنا",
+    "get_in_touch": "تواصل معنا",
+    "know_more": "معرفة المزيد",
+    "view_details": "عرض التفاصيل",
+    "submit": "إرسال",
+    "send_message": "إرسال الرسالة",
+    "loading": "جارٍ التحميل...",
+    "language": "اللغة",
+    "english": "English",
+    "arabic": "العربية",
+    "overview": "نظرة عامة",
+    "years_experience": "سنوات خبرة",
+    "projects_completed": "مشروع منجز",
+    "satisfaction_rate": "نسبة الرضا",
+    "field_support": "دعم ميداني",
+    "compliance_rate": "نسبة الامتثال"
+  },
+  "footer": {
+    "quick_links": "روابط سريعة",
+    "products_heading": "منتجاتنا",
+    "reach_us": "تواصل معنا",
+    "terms": "الشروط والأحكام",
+    "privacy": "سياسة الخصوصية",
+    "copyright": "جميع الحقوق محفوظة.",
+    "address_label": "العنوان",
+    "email_label": "البريد الإلكتروني",
+    "phone_label": "الهاتف"
+  },
+  "contact": {
+    "name_placeholder": "الاسم الكامل",
+    "email_placeholder": "البريد الإلكتروني",
+    "phone_placeholder": "رقم الهاتف",
+    "message_placeholder": "كيف يمكننا مساعدتك؟",
+    "success_message": "شكراً لك! تم إرسال رسالتك بنجاح.",
+    "error_message": "فشل إرسال الرسالة. يرجى المحاولة مرة أخرى."
+  },
+  "admin": {
+    "translation_status": "حالة الترجمة",
+    "translated": "مكتمل",
+    "pending": "قيد المعالجة",
+    "failed": "فشل",
+    "manual": "تعديل يدوي معتمد",
+    "auto_translate": "ترجمة الحقول المعدلة تلقائياً"
+  }
+}
+

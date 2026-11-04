@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { fetchAfterSalesHeader } from '../services/projectsServices';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_BANNER_AR = {
+  title: 'خدمات ما بعد البيع والضمان',
+  subtitle: 'دعم فني شامل، وصيانة دورية، وخدمات إدارة دورة حياة المعدات',
+  bg_image_url: '',
+};
 
 const DEFAULT_BANNER = {
   title: 'After-Sales & Warranty Services',
@@ -7,19 +14,13 @@ const DEFAULT_BANNER = {
   bg_image_url: '',
 };
 
-const CACHE_KEY = 'ess_cache_aftersales_banner';
-let memCache = null;
-try {
-  const saved = sessionStorage.getItem(CACHE_KEY);
-  if (saved) memCache = JSON.parse(saved);
-} catch (e) {}
-
 const AfterSalesHeaderBanner = () => {
-  const [data, setData] = useState(() => memCache || DEFAULT_BANNER);
+  const { language, isRTL } = useLanguage();
+  const defaultBanner = isRTL ? DEFAULT_BANNER_AR : DEFAULT_BANNER;
+  const [data, setData] = useState(defaultBanner);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  // Instant cache verification on mount or URL change
   useEffect(() => {
     const rawImg = data.bg_image_url;
     if (rawImg) {
@@ -36,6 +37,7 @@ const AfterSalesHeaderBanner = () => {
 
   useEffect(() => {
     let isMounted = true;
+    setData(defaultBanner);
 
     fetchAfterSalesHeader()
       .then((res) => {
@@ -47,41 +49,26 @@ const AfterSalesHeaderBanner = () => {
           : '';
 
         const freshData = {
-          title: payload.title || DEFAULT_BANNER.title,
-          subtitle: payload.subtitle || DEFAULT_BANNER.subtitle,
+          title: payload.title || defaultBanner.title,
+          subtitle: payload.subtitle || defaultBanner.subtitle,
           bg_image_url: rawImg,
         };
 
-        memCache = freshData;
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
-        } catch (e) {}
-
-        setData((prev) => {
-          if (
-            prev.title === freshData.title &&
-            prev.subtitle === freshData.subtitle &&
-            prev.bg_image_url === freshData.bg_image_url
-          ) {
-            return prev;
-          }
-          return freshData;
-        });
+        setData(freshData);
       })
       .catch((err) => {
-        console.error('Error fetching After-Sales banner:', err);
+        console.error('Error fetching After Sales banner:', err);
       });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
 
   const hasValidImage = Boolean(data.bg_image_url) && !imageError;
 
   return (
     <div className="relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#081b2c] font-sans sm:h-72 lg:h-[441px]">
-      {/* BACKGROUND IMAGE OVERLAY */}
       {hasValidImage ? (
         <div className="absolute inset-0 z-0">
           <img
@@ -99,7 +86,6 @@ const AfterSalesHeaderBanner = () => {
         <div className="absolute inset-0 z-0 bg-[#081b2c]" />
       )}
 
-      {/* CENTERED TEXT CONTENT */}
       <div className="relative z-10 mx-auto max-w-5xl px-6 text-center">
         <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md md:text-5xl lg:text-6xl">
           {data.title}

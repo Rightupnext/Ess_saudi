@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { fetchPartnersPage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_HEADER_AR = {
+  title: 'شركاؤنا العالميون',
+  subtitle: 'نتعاون مع نخبة من رواد الصناعة والتكنولوجيا العالمية',
+  bg_image_url: '',
+};
 
 const DEFAULT_HEADER = {
   title: 'Our Partners',
@@ -8,11 +15,14 @@ const DEFAULT_HEADER = {
 };
 
 const OurPartnersHero = () => {
-  const [header, setHeader] = useState(DEFAULT_HEADER);
+  const { language, isRTL } = useLanguage();
+  const defaultHeader = isRTL ? DEFAULT_HEADER_AR : DEFAULT_HEADER;
+  const [header, setHeader] = useState(defaultHeader);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
+    setHeader(defaultHeader);
 
     fetchPartnersPage()
       .then((res) => {
@@ -20,8 +30,8 @@ const OurPartnersHero = () => {
         const payload = res?.data?.data || res?.data || res || {};
         if (payload.header) {
           setHeader({
-            title: payload.header.title || DEFAULT_HEADER.title,
-            subtitle: payload.header.subtitle || DEFAULT_HEADER.subtitle,
+            title: payload.header.title || defaultHeader.title,
+            subtitle: payload.header.subtitle || defaultHeader.subtitle,
             bg_image_url: payload.header.bg_image_url || payload.header.image_url || '',
           });
         }
@@ -34,20 +44,18 @@ const OurPartnersHero = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
 
   if (loading) {
     return (
       <div className="w-full h-56 sm:h-72 lg:h-[441px] bg-[#0d131f] flex items-center justify-center text-slate-500 text-xs font-semibold">
-        Loading Partners Hero...
+        {isRTL ? 'جاري التحميل...' : 'Loading Partners Hero...'}
       </div>
     );
   }
 
   return (
     <section className="relative w-full bg-[#1e283b] h-56 sm:h-72 lg:h-[441px] flex items-center justify-center overflow-hidden border-b border-slate-800">
-      
-      {/* BACKGROUND IMAGE OVERLAY (IF UPLOADED FROM ADMIN) */}
       {header.bg_image_url ? (
         <div className="absolute inset-0 z-0">
           <img
@@ -58,22 +66,19 @@ const OurPartnersHero = () => {
           <div className="absolute inset-0 " />
         </div>
       ) : (
-        /* CLEAN GEOMETRIC BACKGROUND IF NO IMAGE IS SET */
-        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:20px_20px] opacity-30 pointer-events-none" />
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-20" />
       )}
 
-      {/* HERO CONTENT */}
-      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-3 py-14">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight uppercase">
+      <div className="relative z-10 text-center px-4 max-w-4xl mx-auto space-y-3">
+        <h1 className="text-3xl sm:text-5xl font-black uppercase text-white tracking-wider drop-shadow-md">
           {header.title}
         </h1>
         {header.subtitle && (
-          <p className="text-xs sm:text-sm md:text-base font-medium text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-slate-300 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed">
             {header.subtitle}
           </p>
         )}
       </div>
-
     </section>
   );
 };

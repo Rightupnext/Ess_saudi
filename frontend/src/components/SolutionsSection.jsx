@@ -1,5 +1,44 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { fetchHomePage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_SOLUTIONS_AR = {
+  tagline: 'إي إس إس الشرق الأوسط',
+  title: 'حلولنا الهندسية المتكاملة',
+  description: 'وحدات هندسية متخصصة ومصممة حسب الطلب من النمذجة الأولية إلى التنفيذ والتشغيل الميداني.',
+  items: [
+    {
+      id: 'sol-1',
+      icon: 'factory',
+      title: 'التصميم والهندسة والتوريد والتركيب',
+      description: 'تفاصيل إنشائية كاملة، ولحام ميداني، وتصنيع أنابيب، وتركيب القواعد الميكانيكية.'
+    },
+    {
+      id: 'sol-2',
+      icon: 'bot',
+      title: 'الاختبار والتشغيل الميداني',
+      description: 'شبكات استشعار ذكية، برمجة PLC، وتكامل تحكم صناعي عالي السرعة.'
+    },
+    {
+      id: 'sol-3',
+      icon: 'wrench',
+      title: 'خدمات المعايرة المعتمدة',
+      description: 'مراقبة الاهتزاز، والتشخيص التنبؤي للأعطال، والفحص الحراري، والإصلاح الميداني العاجل.'
+    },
+    {
+      id: 'sol-4',
+      icon: 'shield',
+      title: 'عقود الصيانة السنوية (AMC)',
+      description: 'تقييم بيئات العمل الخطرة، واختبارات مقاومة الانفجار، واختبارات الضغط، ومراقبة الانبعاثات.'
+    },
+    {
+      id: 'sol-5',
+      icon: 'factory',
+      title: 'الصيانة الدورية الوقائية',
+      description: 'صيانة دورية مجدولة لضمان استمرارية التشغيل وأعلى معدلات الأداء والموثوقية.'
+    }
+  ]
+};
 
 const DEFAULT_SOLUTIONS = {
   tagline: 'ESSME',
@@ -63,12 +102,15 @@ const RenderIcon = ({ name }) => {
 };
 
 const SolutionsSection = () => {
-  const [data, setData] = useState(DEFAULT_SOLUTIONS);
+  const { language, isRTL } = useLanguage();
+  const defaultSolutions = isRTL ? DEFAULT_SOLUTIONS_AR : DEFAULT_SOLUTIONS;
+  const [data, setData] = useState(defaultSolutions);
   const [loading, setLoading] = useState(true);
   const [visibleCards, setVisibleCards] = useState({});
   const cardRefs = useRef({});
 
   useEffect(() => {
+    setData(defaultSolutions);
     fetchHomePage()
       .then((res) => {
         const payload = res?.data?.data || res?.data || res || {};
@@ -76,16 +118,16 @@ const SolutionsSection = () => {
 
         if (sec) {
           setData({
-            tagline: sec.tagline ?? DEFAULT_SOLUTIONS.tagline,
-            title: sec.title ?? DEFAULT_SOLUTIONS.title,
-            description: sec.description ?? DEFAULT_SOLUTIONS.description,
-            items: Array.isArray(sec.items) && sec.items.length > 0 ? sec.items : DEFAULT_SOLUTIONS.items
+            tagline: sec.tagline ?? defaultSolutions.tagline,
+            title: sec.title ?? defaultSolutions.title,
+            description: sec.description ?? defaultSolutions.description,
+            items: Array.isArray(sec.items) && sec.items.length > 0 ? sec.items : defaultSolutions.items
           });
         }
       })
       .catch((err) => console.error('Error fetching Solutions section:', err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (loading) return;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 import { fetchContactPage, submitContactForm } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 /* ── EmailJS config (from .env) ── */
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
@@ -34,6 +35,58 @@ const sendEmail = (data) => {
     },
     { publicKey: EMAILJS_PUBLIC_KEY }
   );
+};
+
+const DEFAULT_CONTENT_AR = {
+  tagline: 'تواصل معنا',
+  title: 'ابقَ على اتصال بنا.',
+  description:
+    'نحن دائماً في خدمتكم وجاهزون للرد على كافة استفساراتكم ومناقشة مشاريعكم الهندسية.',
+  locations: [
+    {
+      id: 'loc-1',
+      title: 'المكتب الرئيسي',
+      address:
+        'ص.ب: 319، مبنى بوزوير التجاري، المنصورة، المنطقة: 25، شارع: 330، مبنى: 57، الدوحة، قطر.',
+    },
+    {
+      id: 'loc-2',
+      title: 'المستودع الرئيسي',
+      address: 'ص.ب: 319، شارع 46، المنطقة الصناعية، الدوحة، قطر.',
+    },
+    {
+      id: 'loc-3',
+      title: 'المرفق الهندسي',
+      address: 'ص.ب: 319، شارع 14، المنطقة الصناعية، الدوحة، قطر.',
+    },
+  ],
+  email: 'sales@essme.com',
+  phone: '+974 4405 9666',
+  product_options: [
+    'أنظمة الحريق والغاز',
+    'أجهزة القياس والتحليل',
+    'تكامل أنظمة التحليل',
+    'الأتمتة الصناعية',
+    'معدات العمليات الصناعية',
+  ],
+  form_labels: {
+    name_label: 'الاسم',
+    name_placeholder: 'أدخل اسمك الكريم',
+    location_label: 'الموقع / المدينة',
+    location_placeholder: 'موقعك أو مدينتك',
+    email_label: 'البريد الإلكتروني',
+    email_placeholder: 'you@example.com',
+    contact_number_label: 'رقم الهاتف للتواصل',
+    contact_number_placeholder: '+974 ...',
+    products_label: 'اختر المنتجات أو الخدمات',
+    message_label: 'رسالتك أو استفسارك',
+    message_placeholder: 'أخبرنا عن تفاصيل متطلباتك الهندسية...',
+    submit_btn_text: 'إرسال الرسالة',
+    email_heading: 'راسلنا عبر البريد الإلكتروني',
+    phone_heading: 'اتصل بنا هاتفياً',
+    social_heading: 'تابعنا على شبكات التواصل الاجتماعي',
+  },
+  social_links: [{ id: 'soc-1', platform: 'linkedin', url: 'https://linkedin.com' }],
 };
 
 const DEFAULT_CONTENT = {
@@ -207,7 +260,9 @@ const SubmitSuccessModal = ({ show, onClose, title, message }) => {
 };
 
 const ContactSection = () => {
-  const [content, setContent] = useState(DEFAULT_CONTENT);
+  const { language, isRTL } = useLanguage();
+  const defaultContent = isRTL ? DEFAULT_CONTENT_AR : DEFAULT_CONTENT;
+  const [content, setContent] = useState(defaultContent);
   const [loading, setLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef(null);
@@ -227,6 +282,8 @@ const ContactSection = () => {
 
   useEffect(() => {
     let isMounted = true;
+    setContent(defaultContent);
+
     fetchContactPage()
       .then((res) => {
         if (!isMounted) return;
@@ -235,37 +292,37 @@ const ContactSection = () => {
         const savedLabels = cmsContent.form_labels || {};
 
         setContent({
-          tagline: cmsContent.tagline ?? DEFAULT_CONTENT.tagline,
-          title: cmsContent.title ?? DEFAULT_CONTENT.title,
-          description: cmsContent.description ?? DEFAULT_CONTENT.description,
+          tagline: cmsContent.tagline ?? defaultContent.tagline,
+          title: cmsContent.title ?? defaultContent.title,
+          description: cmsContent.description ?? defaultContent.description,
           locations: Array.isArray(cmsContent.locations)
             ? cmsContent.locations
-            : DEFAULT_CONTENT.locations,
-          email: cmsContent.email !== undefined ? cmsContent.email : (payload.general_email || DEFAULT_CONTENT.email),
-          phone: cmsContent.phone !== undefined ? cmsContent.phone : (payload.general_phone || DEFAULT_CONTENT.phone),
+            : defaultContent.locations,
+          email: cmsContent.email !== undefined ? cmsContent.email : (payload.general_email || defaultContent.email),
+          phone: cmsContent.phone !== undefined ? cmsContent.phone : (payload.general_phone || defaultContent.phone),
           product_options: Array.isArray(cmsContent.product_options)
             ? cmsContent.product_options
-            : DEFAULT_CONTENT.product_options,
+            : defaultContent.product_options,
           form_labels: {
-            name_label: savedLabels.name_label || DEFAULT_CONTENT.form_labels.name_label,
-            name_placeholder: savedLabels.name_placeholder || DEFAULT_CONTENT.form_labels.name_placeholder,
-            location_label: savedLabels.location_label || DEFAULT_CONTENT.form_labels.location_label,
-            location_placeholder: savedLabels.location_placeholder || DEFAULT_CONTENT.form_labels.location_placeholder,
-            email_label: savedLabels.email_label || DEFAULT_CONTENT.form_labels.email_label,
-            email_placeholder: savedLabels.email_placeholder || DEFAULT_CONTENT.form_labels.email_placeholder,
-            contact_number_label: savedLabels.contact_number_label || DEFAULT_CONTENT.form_labels.contact_number_label,
-            contact_number_placeholder: savedLabels.contact_number_placeholder || DEFAULT_CONTENT.form_labels.contact_number_placeholder,
-            products_label: savedLabels.products_label || DEFAULT_CONTENT.form_labels.products_label,
-            message_label: savedLabels.message_label || DEFAULT_CONTENT.form_labels.message_label,
-            message_placeholder: savedLabels.message_placeholder || DEFAULT_CONTENT.form_labels.message_placeholder,
-            submit_btn_text: savedLabels.submit_btn_text || DEFAULT_CONTENT.form_labels.submit_btn_text,
-            email_heading: savedLabels.email_heading || DEFAULT_CONTENT.form_labels.email_heading,
-            phone_heading: savedLabels.phone_heading || DEFAULT_CONTENT.form_labels.phone_heading,
-            social_heading: savedLabels.social_heading || DEFAULT_CONTENT.form_labels.social_heading,
+            name_label: savedLabels.name_label || defaultContent.form_labels.name_label,
+            name_placeholder: savedLabels.name_placeholder || defaultContent.form_labels.name_placeholder,
+            location_label: savedLabels.location_label || defaultContent.form_labels.location_label,
+            location_placeholder: savedLabels.location_placeholder || defaultContent.form_labels.location_placeholder,
+            email_label: savedLabels.email_label || defaultContent.form_labels.email_label,
+            email_placeholder: savedLabels.email_placeholder || defaultContent.form_labels.email_placeholder,
+            contact_number_label: savedLabels.contact_number_label || defaultContent.form_labels.contact_number_label,
+            contact_number_placeholder: savedLabels.contact_number_placeholder || defaultContent.form_labels.contact_number_placeholder,
+            products_label: savedLabels.products_label || defaultContent.form_labels.products_label,
+            message_label: savedLabels.message_label || defaultContent.form_labels.message_label,
+            message_placeholder: savedLabels.message_placeholder || defaultContent.form_labels.message_placeholder,
+            submit_btn_text: savedLabels.submit_btn_text || defaultContent.form_labels.submit_btn_text,
+            email_heading: savedLabels.email_heading || defaultContent.form_labels.email_heading,
+            phone_heading: savedLabels.phone_heading || defaultContent.form_labels.phone_heading,
+            social_heading: savedLabels.social_heading || defaultContent.form_labels.social_heading,
           },
           social_links: Array.isArray(cmsContent.social_links)
             ? cmsContent.social_links
-            : DEFAULT_CONTENT.social_links,
+            : defaultContent.social_links,
         });
       })
       .catch((err) => console.error('Failed to fetch Contact Section content:', err))
@@ -276,7 +333,7 @@ const ContactSection = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (loading || !sectionRef.current) return;

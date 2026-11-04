@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchHomePage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 /* Shared text styles so Mission and Vision always match */
 const BODY_TEXT_CLASS =
@@ -10,6 +11,7 @@ const HEADING_TEXT_CLASS =
   'text-2xl sm:text-3xl font-extrabold text-[#1E3A8A] tracking-wider uppercase text-center drop-shadow-xs whitespace-pre-line mt-10 mb-4';
 
 const MissionVisionSection = () => {
+  const { language, isRTL } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeNode, setActiveNode] = useState(null);
@@ -31,7 +33,7 @@ const MissionVisionSection = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     loadSectionData(true);

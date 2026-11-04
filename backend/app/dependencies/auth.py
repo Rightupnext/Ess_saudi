@@ -11,9 +11,9 @@ load_dotenv()
 # Read JWT configurations directly from environment variables
 JWT_SECRET = os.getenv(
     "JWT_SECRET",
-    "36612a6dbb30f173723bdeb1deef60dcc4aa9bd178737a2d229a14a7a7362c82"
+    "36612a6dbb30f173723bdeb1deef60dcc4aa9bd178737a2d229a14a7a7362c22"
 )
-JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS236")
 
 # Matches your authentication endpoint
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")

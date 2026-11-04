@@ -98,7 +98,7 @@ const SamplingSystemsCapabilities = () => {
 
   if (loading) {
     return (
-      <div className="flex h-48 w-full items-center justify-center bg-white text-slate-700">
+      <div className="flex h-40 w-full items-center justify-center bg-white text-slate-700 sm:h-48">
         <div className="text-center">
           <div className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-solid border-[#1b439b] border-r-transparent"></div>
           <p className="mt-2 animate-pulse text-xs font-semibold">Loading capabilities...</p>
@@ -108,26 +108,26 @@ const SamplingSystemsCapabilities = () => {
   }
 
   return (
-    <section ref={sectionRef} className="w-full font-sans">
+    <section ref={sectionRef} className="w-full overflow-hidden font-sans">
       <style>{ANIMATION_CSS}</style>
 
       {/* TOP GREY BANNER: INDUSTRIES SERVED */}
-      <div className="w-full bg-[#e8ecef] px-6 py-12 md:px-12 lg:px-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-8 md:flex-row md:justify-between">
+      <div className="w-full bg-[#e8ecef] px-4 py-8 sm:px-6 sm:py-10 md:px-12 lg:px-20 lg:py-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 sm:gap-8 md:flex-row md:justify-between">
           <h2
-            className={`text-3xl font-black text-slate-900 md:text-4xl ${
+            className={`break-words text-center text-2xl font-black text-slate-900 sm:text-3xl md:text-left md:text-4xl ${
               isVisible ? 'cap-industries-title' : 'opacity-0'
             }`}
           >
             {data.industries_title}
           </h2>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
             {data.industries_list &&
               data.industries_list.map((industry, idx) => (
                 <span
                   key={idx}
-                  className={`cursor-default rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#1b439b] hover:text-white hover:shadow-lg md:text-base ${
+                  className={`max-w-full cursor-default break-words rounded-full bg-white px-4 py-2 text-center text-xs font-bold text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#1b439b] hover:text-white hover:shadow-lg sm:px-7 sm:py-3 sm:text-sm md:text-base ${
                     isVisible ? 'cap-pill' : 'opacity-0'
                   }`}
                   style={{ animationDelay: `${PILLS_START_MS + idx * STAGGER_MS}ms` }}
@@ -140,10 +140,10 @@ const SamplingSystemsCapabilities = () => {
       </div>
 
       {/* BOTTOM WHITE SECTION: WHY ESS SAUDI */}
-      <div className="w-full bg-white px-6 py-20 text-center md:px-12 lg:px-20">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <div className="w-full bg-white px-4 py-10 text-center sm:px-6 sm:py-14 md:px-12 lg:px-20 lg:py-20">
+        <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
           <h2
-            className={`text-4xl font-black text-slate-900 md:text-5xl lg:text-6xl ${
+            className={`break-words text-3xl font-black leading-tight text-slate-900 sm:text-4xl md:text-5xl lg:text-6xl ${
               isVisible ? 'cap-why-title' : 'opacity-0'
             }`}
           >
@@ -151,13 +151,13 @@ const SamplingSystemsCapabilities = () => {
           </h2>
 
           <span
-            className={`mx-auto block h-1 w-20 rounded-full bg-[#1b439b] ${
+            className={`mx-auto block h-1 w-16 rounded-full bg-[#1b439b] sm:w-20 ${
               isVisible ? 'cap-line' : 'scale-x-0'
             }`}
           />
 
           <p
-            className={`mx-auto max-w-3xl text-lg leading-relaxed text-slate-600 md:text-lg text-justify md:leading-loose ${
+            className={`mx-auto max-w-3xl break-words text-justify text-sm leading-relaxed text-slate-600 [hyphens:auto] [text-align-last:left] [text-justify:inter-word] sm:text-base md:text-lg md:leading-loose ${
               isVisible ? 'cap-why-text' : 'opacity-0'
             }`}
           >

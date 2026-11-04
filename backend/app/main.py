@@ -1,13 +1,22 @@
 import asyncio
 from contextlib import asynccontextmanager
 import os
-from fastapi import FastAPI
+import json
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 # Configuration imports
 from app.config.database import connect_database, close_database
 from app.config.redis import connect_redis, close_redis
+
+# Dynamic Translation & Localization System
+from app.services.translation_service import translation_service
+from app.services.content_localization_service import (
+    localize_response_payload,
+    extract_translatable_strings,
+)
+from app.routes.translations import router as translations_router
 
 # Active Route imports
 from app.routes.auth import router as auth_router
@@ -79,6 +88,12 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"Redis not available, continuing without it: {e}")
 
+    # Initialize translation cache
+    try:
+        await translation_service.initialize_cache()
+    except Exception as e:
+        print(f"Translation cache init failed, continuing: {e}")
+
     yield
 
     # Close DB and Redis Connections
@@ -116,7 +131,110 @@ app.add_middleware(
 if os.path.exists("uploads"):
     app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
+# Dynamic Localization & Automatic Translation Middleware
+@app.middleware("http")
+async def dynamic_localization_middleware(request: Request, call_next):
+    # Detect language: explicit query param '?lang=ar' or 'Accept-Language: ar'
+    lang = request.query_params.get("lang")
+    if not lang:
+        accept_header = request.headers.get("accept-language", "").lower()
+        if "ar" in accept_header:
+            lang = "ar"
+        else:
+            lang = "en"
+    else:
+        lang = lang.strip().lower()
+
+    is_api = request.url.path.startswith("/api/")
+    is_excluded = (
+        request.url.path.startswith("/api/auth") or
+        request.url.path.startswith("/api/translations") or
+        request.url.path.startswith("/api/upload") or
+        request.url.path.startswith("/api/health")
+    )
+    is_mutation = request.method in ("POST", "PUT", "PATCH")
+
+    # Read and buffer mutation body so admin changes can be translated
+    request_body_bytes = None
+    if is_mutation and is_api and not is_excluded:
+        try:
+            request_body_bytes = await request.body()
+            async def receive():
+                return {"type": "http.request", "body": request_body_bytes}
+            request._receive = receive
+        except Exception:
+            pass
+
+    response = await call_next(request)
+
+    # 1. Admin Content Update: Auto-detect changed English strings and generate translations
+    if is_mutation and is_api and not is_excluded and response.status_code < 400:
+        if request_body_bytes:
+            try:
+                raw_str = request_body_bytes.decode("utf-8")
+                if raw_str.strip():
+                    payload_json = json.loads(raw_str)
+                    translatable_strings = extract_translatable_strings(payload_json)
+                    if translatable_strings:
+                        # Translate changed fields immediately and save to MongoDB
+                        try:
+                            await asyncio.wait_for(
+                                translation_service.translate_batch_and_save(
+                                    list(translatable_strings),
+                                    source_lang="en",
+                                    target_lang="ar"
+                                ),
+                                timeout=15.0
+                            )
+                        except asyncio.TimeoutError:
+                            asyncio.create_task(
+                                translation_service.translate_batch_and_save(
+                                    list(translatable_strings),
+                                    source_lang="en",
+                                    target_lang="ar"
+                                )
+                            )
+            except Exception as e:
+                print(f"Background translation dispatch error: {e}")
+
+    # 2. Public / Localized GET Request: Overlay Arabic translations
+    if request.method == "GET" and is_api and not is_excluded and response.status_code == 200:
+        content_type = response.headers.get("content-type", "")
+        if lang == "ar" and "application/json" in content_type:
+            try:
+                body_chunks = []
+                async for chunk in response.body_iterator:
+                    body_chunks.append(chunk)
+                full_body = b"".join(body_chunks)
+                
+                json_data = json.loads(full_body.decode("utf-8"))
+                localized_data = await localize_response_payload(json_data, target_lang="ar")
+                new_body = json.dumps(localized_data, ensure_ascii=False).encode("utf-8")
+
+                new_headers = dict(response.headers)
+                new_headers["content-length"] = str(len(new_body))
+                new_headers["content-language"] = "ar"
+
+                return Response(
+                    content=new_body,
+                    status_code=response.status_code,
+                    headers=new_headers,
+                    media_type="application/json"
+                )
+            except Exception as err:
+                print(f"Error localizing response for {request.url.path}: {err}")
+                if "full_body" in locals():
+                    return Response(
+                        content=full_body,
+                        status_code=response.status_code,
+                        headers=dict(response.headers),
+                        media_type=content_type
+                    )
+
+    return response
+
 # REGISTER ROUTERS WITH API PREFIX
+app.include_router(translations_router)
 app.include_router(auth_router)  # Already has prefix="/api/auth" inside auth.py
 app.include_router(redis_test_router)
 app.include_router(home_router)

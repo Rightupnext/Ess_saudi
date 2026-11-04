@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { fetchSystemsHeader } from '../services/SystemsSolutions';
+import { useLanguage } from '../context/LanguageContext';
+
+const DEFAULT_BANNER_AR = {
+  title: 'الأنظمة والحلول الهندسية',
+  subtitle: 'استكشف أنظمتنا وحلولنا المتكاملة المعتمدة للصناعات الكبرى',
+  bg_image_url: '',
+};
 
 const DEFAULT_BANNER = {
   title: 'SYSTEMS & SOLUTIONS',
@@ -7,19 +14,19 @@ const DEFAULT_BANNER = {
   bg_image_url: '',
 };
 
-// Module-level memory cache for 0ms instant rendering
-let cachedBannerData = null;
-
 const SystemsSolutionsHeaderBanner = ({ header: propHeader }) => {
+  const { language, isRTL } = useLanguage();
+  const defaultBanner = isRTL ? DEFAULT_BANNER_AR : DEFAULT_BANNER;
+
   const [headerData, setHeaderData] = useState(() => {
     if (propHeader) {
       return {
-        title: propHeader.title || DEFAULT_BANNER.title,
-        subtitle: propHeader.subtitle || DEFAULT_BANNER.subtitle,
+        title: propHeader.title || defaultBanner.title,
+        subtitle: propHeader.subtitle || defaultBanner.subtitle,
         bg_image_url: propHeader.bg_image_url || propHeader.image_url || '',
       };
     }
-    return cachedBannerData || DEFAULT_BANNER;
+    return defaultBanner;
   });
 
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -42,9 +49,17 @@ const SystemsSolutionsHeaderBanner = ({ header: propHeader }) => {
       preloadImage(headerData.bg_image_url);
     }
 
-    if (propHeader) return;
+    if (propHeader) {
+      setHeaderData({
+        title: propHeader.title || defaultBanner.title,
+        subtitle: propHeader.subtitle || defaultBanner.subtitle,
+        bg_image_url: propHeader.bg_image_url || propHeader.image_url || '',
+      });
+      return;
+    }
 
     let isMounted = true;
+    setHeaderData(defaultBanner);
 
     fetchSystemsHeader()
       .then((res) => {
@@ -60,12 +75,11 @@ const SystemsSolutionsHeaderBanner = ({ header: propHeader }) => {
             : '';
 
         const freshData = {
-          title: payload.title || DEFAULT_BANNER.title,
-          subtitle: payload.subtitle || DEFAULT_BANNER.subtitle,
+          title: payload.title || defaultBanner.title,
+          subtitle: payload.subtitle || defaultBanner.subtitle,
           bg_image_url: cleanedImage,
         };
 
-        cachedBannerData = freshData;
         setHeaderData(freshData);
 
         if (cleanedImage) {
@@ -79,13 +93,12 @@ const SystemsSolutionsHeaderBanner = ({ header: propHeader }) => {
     return () => {
       isMounted = false;
     };
-  }, [propHeader]);
+  }, [language, propHeader]);
 
   const hasValidImage = Boolean(headerData.bg_image_url) && !imageError;
 
   return (
     <div className="relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#081b2c] font-sans sm:h-72 lg:h-[441px]">
-      {/* BACKGROUND IMAGE OVERLAY */}
       {hasValidImage ? (
         <div className="absolute inset-0 z-0">
           <img
@@ -103,7 +116,6 @@ const SystemsSolutionsHeaderBanner = ({ header: propHeader }) => {
         <div className="absolute inset-0 z-0 bg-[#081b2c]" />
       )}
 
-      {/* CENTERED TEXT CONTENT */}
       <div className="relative z-10 mx-auto max-w-5xl px-6 text-center">
         <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md md:text-5xl lg:text-6xl">
           {headerData.title}

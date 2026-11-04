@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useLanguage } from './context/LanguageContext';
 
 // Public Pages
 import Home from './pages/Home';
@@ -18,6 +19,7 @@ import AdminForgotPassword from './admin/pages/AdminForgotPassword';
 // Admin - Global Components Editors
 import AdminNavbar from './admin/global/AdminNavbar';
 import AdminFooterEditor from './admin/global/AdminFooterEditor';
+import AdminTranslations from './admin/pages/AdminTranslations';
 
 // Admin - Home Page Section Editors
 import AdminHeroEditor from './admin/home/AdminHeroEditor';
@@ -268,9 +270,14 @@ const PublicFloatingWidgets = () => {
   );
 };
 
-function App() {
+const AppRoutes = () => {
+  const { language, isRTL } = useLanguage();
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+  const effectiveRTL = !isAdmin && isRTL;
+
   return (
-    <Router>
+    <div key={language} dir={effectiveRTL ? 'rtl' : 'ltr'} className={`min-h-screen ${effectiveRTL ? 'font-arabic' : 'font-sans'}`}>
       <RoutePreloader />
       <ScrollToTop />
       <PublicFloatingWidgets />
@@ -331,6 +338,7 @@ function App() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="navbar" element={<AdminNavbar />} />
           <Route path="footer" element={<AdminFooterEditor />} />
+          <Route path="translations" element={<AdminTranslations />} />
 
           {/* Home Page Editors */}
           <Route path="hero" element={<AdminHeroEditor />} />
@@ -516,6 +524,14 @@ function App() {
         {/* Fallback - Redirect unknown routes back to home */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+    </div>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <AppRoutes />
     </Router>
   );
 }

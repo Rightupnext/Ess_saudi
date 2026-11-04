@@ -89,7 +89,7 @@ const FireGasApps = () => {
 
   if (loading) {
     return (
-      <div className="flex h-48 w-full items-center justify-center bg-white text-slate-700">
+      <div className="flex h-40 w-full items-center justify-center bg-white text-slate-700 sm:h-48">
         <div className="text-center">
           <div className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-solid border-[#1b439b] border-r-transparent"></div>
           <p className="mt-2 animate-pulse text-xs font-semibold">Loading applications...</p>
@@ -103,38 +103,38 @@ const FireGasApps = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full bg-white px-6 py-16 font-sans text-slate-800 md:px-12 lg:px-20"
+      className="w-full overflow-hidden bg-white px-4 py-10 font-sans text-slate-800 sm:px-6 sm:py-14 md:px-12 lg:px-20 lg:py-16"
     >
       <style>{ANIMATION_CSS}</style>
 
-      <div className="mx-auto max-w-6xl space-y-12">
+      <div className="mx-auto max-w-6xl space-y-8 sm:space-y-10 lg:space-y-12">
         {/* CENTERED TITLE */}
         <div className="text-center">
           <h2
-            className={`text-4xl font-extrabold tracking-tight text-[#0a192f] md:text-5xl lg:text-6xl ${
+            className={`break-words text-3xl font-extrabold leading-tight tracking-tight text-[#0a192f] sm:text-4xl md:text-5xl lg:text-6xl ${
               isVisible ? 'apps-title' : 'opacity-0'
             }`}
           >
             {data.title}
           </h2>
           <span
-            className={`mx-auto mt-4 block h-1 w-20 rounded-full bg-[#1b439b] ${
+            className={`mx-auto mt-3 block h-1 w-16 rounded-full bg-[#1b439b] sm:mt-4 sm:w-20 ${
               isVisible ? 'apps-line' : 'scale-x-0'
             }`}
           />
         </div>
 
         {/* TWO-COLUMN LIST GRID */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2">
           {items.map((item, idx) => (
             <div
               key={idx}
-              className={`flex items-start gap-4 rounded-xl border border-slate-100 bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#1b439b]/30 hover:bg-white hover:shadow-lg ${
+              className={`flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#1b439b]/30 hover:bg-white hover:shadow-lg sm:gap-4 sm:p-5 ${
                 isVisible ? 'apps-item' : 'opacity-0'
               }`}
               style={{ animationDelay: `${400 + idx * STAGGER_MS}ms` }}
             >
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b439b] text-white">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1b439b] text-white sm:h-7 sm:w-7">
                 <svg
                   viewBox="0 0 20 20"
                   fill="none"
@@ -142,13 +142,13 @@ const FireGasApps = () => {
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-4 w-4"
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4"
                   aria-hidden="true"
                 >
                   <path d="M4 10.5l4 4 8-9" />
                 </svg>
               </span>
-              <p className="text-base font-medium leading-relaxed text-slate-700 md:text-lg">
+              <p className="min-w-0 break-words text-sm font-medium leading-relaxed text-slate-700 sm:text-base md:text-lg">
                 {item}
               </p>
             </div>

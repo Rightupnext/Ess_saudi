@@ -1,6 +1,43 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchNavbarSettings } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
+
+const NAV_DICTIONARY_AR = {
+  'home': 'الرئيسية',
+  'about us': 'من نحن',
+  'products': 'المنتجات',
+  'systems & solutions': 'الأنظمة والحلول',
+  'integrated systems': 'الأنظمة المتكاملة',
+  'projects & services': 'المشاريع والخدمات',
+  'projects &\nservices': 'المشاريع والخدمات',
+  'capabilities': 'القدرات الهندسية',
+  'partners': 'الشركاء',
+  'our partners': 'شركاؤنا',
+  'contact us': 'اتصل بنا',
+  'shop with us': 'استكشف الحلول',
+  'explore our services': 'استكشف خدماتنا',
+  'explore solutions': 'استكشف الحلول',
+  'language': 'اللغة',
+  'translate': 'ترجمة',
+  'en / العربية': 'EN / العربية',
+  'beacons & sounders': 'أجهزة الإنذار الضوئية والصوتية',
+  'flame & gas detectors': 'كواشف اللهب والغاز',
+  'moisture & dew point measurement instruments': 'أجهزة قياس الرطوبة ونقطة الندى',
+  'process analyzers': 'محللات العمليات الصناعية',
+  'process instrumentation': 'أجهزة القياس والتحكم في العمليات',
+  'upstream instrumentation (water cut meters)': 'أجهزة قياس نسبة المياه في النفط',
+  'vesda® aspirating smoke detection & fire alarm devices': 'أجهزة فيسدا للإنذار المبكر بالدخان',
+  'analyzer systems': 'أنظمة التحليل المتكاملة',
+  'emission monitoring systems': 'أنظمة مراقبة الانبعاثات المستمرة',
+  'fire & gas control systems': 'أنظمة التحكم في الحريق والغاز',
+  'industrial automation & sil-rated control systems': 'أنظمة الأتمتة الصناعية ومطابقة السلامة',
+  'mass notification systems': 'أنظمة الإنذار والإخطار الجماهيري',
+  'power backup & industrial ups systems': 'أنظمة الطاقة الاحتياطية الصناعية',
+  'turnkey projects': 'مشاريع تسليم المفتاح',
+  'maintenance & support': 'الصيانة والدعم الفني',
+  'completed projects': 'المشاريع المنجزة',
+};
 
 // Dropdowns that use two-column layout
 const TWO_COLUMN_DROPDOWN_PATHS = ['/products', '/integrated-systems', '/partners'];
@@ -23,19 +60,15 @@ const PARTNER_ROW_CLASS =
 const DROPDOWN_ROW_CLASS =
   'flex items-center gap-3 px-3 py-2 min-h-[52px] text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 rounded-lg transition-colors text-left';
 
-// Helper to extract string safely from API objects
-const getItemRawString = (item) => {
+// Helper to extract string safely from API objects with optional Arabic translation
+const getItemRawString = (item, isArabic = false) => {
   if (!item) return '';
-  if (typeof item === 'string') return item;
-  return (
-    item.label ||
-    item.title ||
-    item.name ||
-    item.product_name ||
-    item.category_name ||
-    item.text ||
-    ''
-  );
+  const text = typeof item === 'string'
+    ? item
+    : (item.label || item.title || item.name || item.product_name || item.category_name || item.text || '');
+  if (!isArabic) return text;
+  const lower = text.toLowerCase().trim();
+  return NAV_DICTIONARY_AR[lower] || text;
 };
 
 /* 
@@ -150,42 +183,48 @@ const BLUE_ICONS = {
   )
 };
 
-/* 
- * Returns icon for Products, Integrated Systems, and Projects & Services
+/*
+ * Returns icon for Products, Integrated Systems, and Projects & Services.
+ * Matches on a normalised label + path, so it still works when the label is Arabic
+ * (the English path is used) and when paths use hyphens like "flame-gas-detectors".
  */
+const normalizeForIcon = (value = '') =>
+  String(value).toLowerCase().replace(/[-_/&]+/g, ' ').replace(/\s+/g, ' ');
+
 const getItemIcon = (dropItem) => {
-  const text = (getItemRawString(dropItem) + ' ' + (dropItem?.path || '')).toLowerCase();
+  const text = normalizeForIcon(getItemRawString(dropItem) + ' ' + (dropItem?.path || ''));
 
   // Projects & Services
-  if (text.includes('after-sales') || text.includes('after sales') || text.includes('warranty')) return BLUE_ICONS.afterSalesWarranty;
+  if (text.includes('after sales') || text.includes('warranty')) return BLUE_ICONS.afterSalesWarranty;
   if (text.includes('turnkey')) return BLUE_ICONS.turnkeyProjects;
   if (text.includes('maintenance') || text.includes('support')) return BLUE_ICONS.maintenanceSupport;
-  if (text.includes('capability') || text.includes('capabilities')) return BLUE_ICONS.capabilities;
-  if (text.includes('completed project') || text.includes('completed projects')) return BLUE_ICONS.completedProjects;
+  if (text.includes('capabilit')) return BLUE_ICONS.capabilities;
+  if (text.includes('completed')) return BLUE_ICONS.completedProjects;
 
   // Integrated Systems
   if (text.includes('analyzer systems')) return BLUE_ICONS.analyzerSystems;
-  if (text.includes('emission monitoring')) return BLUE_ICONS.emissionMonitoring;
-  if (text.includes('fire & gas control') || text.includes('fire and gas control')) return BLUE_ICONS.fireGasControl;
-  if (text.includes('industrial automation') || text.includes('sil-rated')) return BLUE_ICONS.industrialAutomation;
+  if (text.includes('emission')) return BLUE_ICONS.emissionMonitoring;
+  if (text.includes('fire') && text.includes('gas') && text.includes('control')) return BLUE_ICONS.fireGasControl;
+  if (text.includes('industrial automation') || /\bsil\b/.test(text)) return BLUE_ICONS.industrialAutomation;
   if (text.includes('mass notification')) return BLUE_ICONS.massNotification;
-  if (text.includes('power backup') || text.includes('ups') || text.includes('battery')) return BLUE_ICONS.powerBackup;
-  if (text.includes('sampling systems')) return BLUE_ICONS.samplingSystems;
+  if (text.includes('power backup') || /\bups\b/.test(text) || text.includes('battery')) return BLUE_ICONS.powerBackup;
+  if (text.includes('sampling')) return BLUE_ICONS.samplingSystems;
 
   // Products
   if (text.includes('beacons') || text.includes('sounders')) return BLUE_ICONS.beaconsSounders;
-  if (text.includes('flame & gas detectors') || text.includes('flame and gas detectors')) return BLUE_ICONS.flameGasDetectors;
+  if (text.includes('flame')) return BLUE_ICONS.flameGasDetectors;
   if (text.includes('moisture') || text.includes('dew point')) return BLUE_ICONS.moistureDewPoint;
   if (text.includes('process analyzers')) return BLUE_ICONS.processAnalyzers;
   if (text.includes('process instrumentation')) return BLUE_ICONS.processInstrumentation;
-  if (text.includes('upstream instrumentation') || text.includes('water cut')) return BLUE_ICONS.upstreamInstrumentation;
-  if (text.includes('vesda') || text.includes('smoke detection')) return BLUE_ICONS.vesdaSmokeDetection;
+  if (text.includes('upstream') || text.includes('water cut')) return BLUE_ICONS.upstreamInstrumentation;
+  if (text.includes('vesda') || text.includes('smoke')) return BLUE_ICONS.vesdaSmokeDetection;
 
   return BLUE_ICONS.default;
 };
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const { language, isRTL, changeLanguage } = useLanguage();
   const [navData, setNavData] = useState({
     logo_url: '',
     nav_links: [
@@ -282,14 +321,20 @@ const Navbar = () => {
         }
       })
       .catch((err) => console.error('Error fetching Navbar settings:', err));
-  }, []);
+  }, [language]);
 
   /* Formatting single-line label */
   const renderFormattedLabel = (item) => {
-    const raw = getItemRawString(item);
+    const raw = getItemRawString(item, isRTL);
     const singleLine = raw.replace(/\s*\n\s*/g, ' ').trim();
     return <span className="whitespace-nowrap">{singleLine}</span>;
   };
+
+  // Dynamic Header CTA / Translation Button Label from Admin Settings
+  const ctaButtonLabel =
+    getItemRawString(navData.cta_button, isRTL) ||
+    navData.cta_button?.text ||
+    (isRTL ? 'استكشف الحلول' : 'Shop with Us');
 
   const getDropdownItems = (items) => {
     if (!items || !Array.isArray(items)) return [];
@@ -314,7 +359,7 @@ const Navbar = () => {
       className={DROPDOWN_ROW_CLASS}
     >
       {renderDropdownIcon(dropItem)}
-      <span className="leading-tight">{getItemRawString(dropItem)}</span>
+      <span className="leading-tight">{getItemRawString(dropItem, isRTL)}</span>
     </Link>
   );
 
@@ -326,7 +371,7 @@ const Navbar = () => {
       className={PARTNER_ROW_CLASS}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-      <span className="leading-tight">{getItemRawString(dropItem)}</span>
+      <span className="leading-tight">{getItemRawString(dropItem, isRTL)}</span>
     </Link>
   );
 
@@ -452,15 +497,18 @@ const Navbar = () => {
             })}
           </nav>
 
-          {/* CTA BUTTON */}
+          {/* HEADER CTA / TRANSLATE BUTTON */}
           {SHOW_CTA_BUTTON && (
           <div className="hidden lg:flex items-center shrink-0 pl-2">
-            <Link
-              to={navData.cta_button?.url || '/shop'}
-              className="bg-[#2d4ea8] hover:bg-[#155CFB] text-white text-[11px] xl:text-xs font-extrabold px-4 xl:px-6 py-2.5 xl:py-3 rounded-lg shadow-sm transition-all inline-block uppercase tracking-wider whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => changeLanguage(language === 'ar' ? 'en' : 'ar')}
+              className="bg-[#2d4ea8] hover:bg-[#155CFB] text-white text-[11px] xl:text-xs font-extrabold px-4 xl:px-6 py-2.5 xl:py-3 rounded-lg shadow-sm transition-all inline-block uppercase tracking-wider whitespace-nowrap cursor-pointer active:scale-95"
+              aria-label={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+              title={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
             >
-              {navData.cta_button?.text || 'Shop with Us'}
-            </Link>
+              {ctaButtonLabel}
+            </button>
           </div>
           )}
 
@@ -502,7 +550,7 @@ const Navbar = () => {
                     onClick={() => handleMobileTextClick(item)}
                     className="text-sm font-bold text-slate-800 uppercase tracking-wide text-left flex-1 select-none"
                   >
-                    {getItemRawString(item).replace('\n', ' ')}
+                    {getItemRawString(item, isRTL).replace('\n', ' ')}
                   </button>
 
                   {hasChildren && (
@@ -510,7 +558,7 @@ const Navbar = () => {
                       type="button"
                       onClick={(e) => handleArrowToggle(e, item.id)}
                       className="p-2 -mr-2 text-slate-400 hover:text-[#1e2738] focus:outline-none"
-                      aria-label={`Toggle ${getItemRawString(item)} dropdown`}
+                      aria-label={`Toggle ${getItemRawString(item, isRTL)} dropdown`}
                     >
                       <svg
                         className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#1e2738]' : ''}`}
@@ -536,7 +584,7 @@ const Navbar = () => {
                         ) : (
                           renderDropdownIcon(dropItem)
                         )}
-                        <span>{getItemRawString(dropItem)}</span>
+                        <span>{getItemRawString(dropItem, isRTL)}</span>
                       </Link>
                     ))}
                   </div>
@@ -546,13 +594,18 @@ const Navbar = () => {
           })}
 
           {SHOW_CTA_BUTTON && (
-          <Link
-            to={navData.cta_button?.url || '/shop'}
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="block text-center bg-[#155CFB] hover:bg-[#1E3A8A] text-white text-xs font-bold px-6 py-3 rounded-lg shadow-sm mt-3 uppercase tracking-wider"
+          <button
+            type="button"
+            onClick={() => {
+              changeLanguage(language === 'ar' ? 'en' : 'ar');
+              setIsMobileMenuOpen(false);
+            }}
+            className="w-full block text-center bg-[#155CFB] hover:bg-[#1E3A8A] text-white text-xs font-bold px-6 py-3 rounded-lg shadow-sm mt-3 uppercase tracking-wider cursor-pointer active:scale-95"
+            aria-label={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+            title={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            {navData.cta_button?.text || 'Shop with Us'}
-          </Link>
+            {ctaButtonLabel}
+          </button>
           )}
         </div>
       )}
