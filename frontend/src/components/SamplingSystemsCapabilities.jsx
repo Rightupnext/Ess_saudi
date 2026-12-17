@@ -157,7 +157,7 @@ const SamplingSystemsCapabilities = () => {
           />
 
           <p
-            className={`mx-auto max-w-3xl break-words text-justify text-sm leading-relaxed text-slate-600 [hyphens:auto] [text-align-last:left] [text-justify:inter-word] sm:text-base md:text-lg md:leading-loose ${
+            className={`mx-auto max-w-3xl text-justify text-sm leading-relaxed text-slate-600 hyphens-none [text-align-last:left] [text-justify:inter-word] sm:text-base md:text-lg md:leading-loose ${
               isVisible ? 'cap-why-text' : 'opacity-0'
             }`}
           >

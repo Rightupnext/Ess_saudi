@@ -24,6 +24,11 @@ const DEFAULT_STORY = {
     "This robust combination has earned us the trust of the region's most critical industries. Our distinguished client base includes major Onshore and Offshore Oil & Gas companies, leading Petrochemical producers, Power Generation plants, and Water and Waste Water Treatment operators.",
 };
 
+// Justified text, no hyphenation, words are never split.
+// Last line follows normal alignment (left in LTR, right in RTL).
+const PARAGRAPH_CLASS =
+  'text-justify [text-justify:inter-word] [hyphens:none] break-normal';
+
 const OurStorySection = () => {
   const { language, isRTL } = useLanguage();
   const defaultStory = isRTL ? DEFAULT_STORY_AR : DEFAULT_STORY;
@@ -56,9 +61,7 @@ const OurStorySection = () => {
     };
   }, [language]);
 
-  const paragraphClass = `text-justify [text-justify:inter-word] [hyphens:auto] break-words ${
-    isRTL ? '[text-align-last:right]' : '[text-align-last:left]'
-  }`;
+  const paragraphClass = PARAGRAPH_CLASS;
 
   return (
     <section className="relative overflow-hidden bg-white px-3 py-10 text-slate-900 sm:px-6 sm:py-16 lg:py-20">
